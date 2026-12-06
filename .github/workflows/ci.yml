@@ -32,7 +32,7 @@ jobs:
           wasm-pack build crates/ki-wasm --release --target web --out-dir ../../pkg/web
           wasm-pack build crates/ki-wasm --release --target nodejs --out-dir ../../pkg/node
       - name: Build the web wallet
-        run: npm ci && node scripts/build-app.mjs
+        run: npm ci && node scripts/build-app.mjs && node scripts/build-extension.mjs
       - name: End-to-end through the gateway
         run: |
           cargo build --release -p ki-gateway

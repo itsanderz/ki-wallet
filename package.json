@@ -5,6 +5,7 @@
   "scripts": {
     "wasm": "wasm-pack build crates/ki-wasm --release --target web --out-dir ../../pkg/web && wasm-pack build crates/ki-wasm --release --target nodejs --out-dir ../../pkg/node",
     "build": "node scripts/build-app.mjs",
+    "extension": "node scripts/build-app.mjs && node scripts/build-extension.mjs",
     "serve": "node scripts/serve.mjs"
   },
   "devDependencies": {

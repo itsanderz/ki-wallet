@@ -18,5 +18,16 @@ await build({
   legalComments: "none",
 });
 copyFileSync(join(root, "pkg/web/ki_wasm_bg.wasm"), join(out, "ki_wasm_bg.wasm"));
-copyFileSync(join(root, "app/index.html"), join(out, "index.html"));
+// Move the page's inline scripts into files so the page runs with no
+// 'unsafe-inline' scripts (required by browser extensions, safer everywhere).
+let page = readFileSync(join(root, "app/index.html"), "utf8");
+let n = 0;
+page = page.replace(/<script>([\s\S]*?)<\/script>/g, (_, code) => {
+  const name = `page-${++n}.js`;
+  writeFileSync(join(out, name), code.trim() + "\n");
+  return `<script src="./${name}"></script>`;
+});
+page = page.replace("script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'", "script-src 'self' 'wasm-unsafe-eval'");
+if (/\son(click|change|submit|input|load)=/.test(page)) throw new Error("inline event handler left in app/index.html");
+writeFileSync(join(out, "index.html"), page);
 console.log(`built ${out} (default server ${gateway})`);

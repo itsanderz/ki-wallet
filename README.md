@@ -49,6 +49,20 @@ wasm-pack build crates/ki-wasm --release --target nodejs --out-dir ../../pkg/nod
 cargo build --release -p ki-gateway && KINDELIA=/path/to/kindelia scripts/e2e.sh
 ```
 
+Web wallet, desktop app and browser extension:
+
+```sh
+npm ci
+node scripts/build-app.mjs --gateway https://kindeliascan.com/api   # dist/web
+node scripts/build-extension.mjs                                    # dist/extension (Chrome, Edge, Brave)
+npx tauri build --config desktop/src-tauri/tauri.conf.json           # desktop installers
+```
+
+To try the extension, open `chrome://extensions`, turn on Developer mode, choose
+"Load unpacked" and pick `dist/extension`. The toolbar button opens the wallet in a tab.
+The page has no inline scripts or handlers (the build moves scripts into files and
+the UI uses delegated `data-act` handlers), so it runs under Manifest V3's CSP.
+
 Run the gateway next to a node:
 
 ```sh

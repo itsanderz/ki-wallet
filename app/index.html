@@ -485,10 +485,10 @@ function render() {
     ${n.id ? `<span class="pill ${n.is_test ? "test" : ""}">${n.is_test ? "Test network: coins have no value" : "Kindelia mainnet"}</span>` : ""}
     <div class="spacer"></div>
     <span class="pill"><span class="dot ${S.online ? "on" : "off"}"></span>${S.online ? "Block " + (n.height ?? "—").toLocaleString() : "Node offline"}</span>
-    <button class="btn sm" onclick="lockNow()">Lock</button>
+    <button class="btn sm" data-act="lockNow">Lock</button>
   </header>
   <nav>${[["wallet","Wallet"],["mining","Mining"],["contacts","Contacts"],["settings","Settings"]]
-      .map(([k, l]) => `<button class="${tab === k ? "on" : ""}" onclick="tab='${k}';render()">${l}</button>`).join("")}</nav>`;
+      .map(([k, l]) => `<button class="${tab === k ? "on" : ""}" data-act="setTab" data-arg="${k}">${l}</button>`).join("")}</nav>`;
   let body = "";
   if (!S.online) body += `<div class="note bad">Can't reach the Ki server at <code>${esc(S.settings.gateway)}</code>. ${esc(S.error || "")} Your coins are safe; check your connection, or pick another server in Settings.</div>`;
   body += ({ wallet: viewWallet, mining: viewMining, contacts: viewContacts, settings: viewSettings })[tab]();
@@ -506,8 +506,8 @@ function viewWallet() {
     <div class="balance">${ki(S.balance)}<small>Ki</small></div>
     ${S.pending.length ? `<div class="muted small">${S.pending.length} payment${S.pending.length > 1 ? "s" : ""} waiting for a block</div>` : ""}
     <div class="actions">
-      <button class="btn spark" onclick="openSend()">↑ Send</button>
-      <button class="btn onfield" onclick="openReceive()">↓ Receive</button>
+      <button class="btn spark" data-act="openSend">↑ Send</button>
+      <button class="btn onfield" data-act="openReceive">↓ Receive</button>
     </div>
   </div>
   ${S.address ? "" : `<div class="note warn">Waiting for the node to say which network it is on…</div>`}
@@ -553,16 +553,16 @@ function viewContacts() {
   return `<div class="card"><h2>Contacts</h2>
     ${cs.length ? `<ul class="list">${cs.map((c, i) => `<li><div class="ico">${esc(c.name[0].toUpperCase())}</div>
       <div class="grow"><div>${esc(c.name)}</div><span class="mono muted small">${esc(c.addr)}</span></div>
-      <button class="btn sm" onclick="openSend('${c.addr}')">Send</button>
-      <button class="btn sm" onclick="copy('${c.addr}')">Copy</button>
-      <button class="btn sm danger" onclick="delContact(${i})">Remove</button></li>`).join("")}</ul>`
+      <button class="btn sm" data-act="openSend" data-arg="${c.addr}">Send</button>
+      <button class="btn sm" data-act="copy" data-arg="${c.addr}">Copy</button>
+      <button class="btn sm danger" data-act="delContact" data-arg="${i}">Remove</button></li>`).join("")}</ul>`
       : `<div class="empty">No contacts yet.</div>`}
   </div>
   <div class="card"><h2>Add a contact</h2>
     <label for="cName">Name</label><input id="cName" maxlength="60" placeholder="Alice">
     <label for="cAddr">Address</label><input id="cAddr" class="mono" placeholder="64 hex digits">
     <div id="cErr" class="hidden"></div>
-    <div class="actions"><button class="btn primary" onclick="addContact(this)">Add contact</button></div>
+    <div class="actions"><button class="btn primary" data-act="addContact" data-el>Add contact</button></div>
   </div>`;
 }
 
@@ -570,26 +570,26 @@ function viewSettings() {
   const st = S.settings, n = S.network;
   return `<div class="card"><h2>Security</h2>
     <label for="sLock">Lock automatically after</label>
-    <select id="sLock" data-live="1" onchange="saveSettings({autolock:+this.value})">
+    <select id="sLock" data-live="1" data-change="saveAutolock" data-el>
       ${[[5,"5 minutes"],[15,"15 minutes"],[60,"1 hour"],[240,"4 hours"],[0,"Never"]].map(([v,l]) => `<option value="${v}" ${st.autolock == v ? "selected" : ""}>${l}</option>`).join("")}
     </select>
     <div class="actions">
-      <button class="btn" onclick="openReveal()">Show recovery phrase</button>
-      <button class="btn" onclick="openPassword()">Change password</button>
-      <button class="btn" onclick="exportRecords()">Back up used-key record</button>
-      <button class="btn danger" onclick="openRemove()">Remove wallet…</button>
+      <button class="btn" data-act="openReveal">Show recovery phrase</button>
+      <button class="btn" data-act="openPassword">Change password</button>
+      <button class="btn" data-act="exportRecords">Back up used-key record</button>
+      <button class="btn danger" data-act="openRemove">Remove wallet…</button>
     </div>
     <div class="muted small" style="margin-top:8px">The used-key record lists the one-time keys this wallet has signed with. Keep it with your backup if you move to another device.</div>
   </div>
   <div class="card"><h2>Payments</h2>
     <label for="sFee">Default fee (Ki)</label>
-    <div class="row"><input id="sFee" value="${ki(st.fee).replace(/,/g, "")}"><button class="btn" style="flex:none" onclick="saveFee(this)">Save</button></div>
+    <div class="row"><input id="sFee" value="${ki(st.fee).replace(/,/g, "")}"><button class="btn" style="flex:none" data-act="saveFee" data-el>Save</button></div>
     <div class="muted small" style="margin-top:6px">Fees go to the miner of the block. Higher fees get picked first when blocks are full.</div>
   </div>
   <div class="card"><h2>Server</h2>
     <p class="muted small">Light mode asks a Ki server for balances and history, and sends your signed payments through it. Your keys never leave ${esc(S.data)}, so the server can't spend your coins. It could show a wrong balance or hold back a payment, so you can use your own.</p>
     <label for="sGw">Server address</label>
-    <div class="row"><input id="sGw" class="mono" value="${esc(st.gateway)}"><button class="btn" style="flex:none" onclick="saveGateway(this)">Save</button></div>
+    <div class="row"><input id="sGw" class="mono" value="${esc(st.gateway)}"><button class="btn" style="flex:none" data-act="saveGateway" data-el>Save</button></div>
     <div id="gErr" class="hidden"></div>
     <h3>Status</h3>
     <dl><dt>Connected network</dt><dd class="mono">${esc(n.id || "—")}</dd>
@@ -605,7 +605,7 @@ function renderLock(app) {
   app.innerHTML = `<div class="center card">
     <div class="brand" style="margin-bottom:14px"><div class="logo">Ki</div>Ki Wallet</div>
     <h1>Welcome back</h1><p class="muted">Enter your password to unlock.</p>
-    <form onsubmit="event.preventDefault();unlock(this)">
+    <form data-submit="unlock" data-el>
       <input id="lockPw" type="password" autocomplete="current-password" placeholder="Password" autofocus>
       <div id="lockErr" class="hidden"></div>
       <button class="btn primary wide" style="margin-top:12px">Unlock</button>
@@ -632,46 +632,46 @@ function renderOnboarding(app) {
   const pw = `<label for="pw1">Password</label><input id="pw1" type="password" autocomplete="new-password">
     <label for="pw2">Repeat password</label><input id="pw2" type="password" autocomplete="new-password">
     <div class="muted small" style="margin-top:6px">Locks the wallet on this computer. It can't recover your coins; your 24 words can.</div>`;
-  const back = `<button class="btn" onclick="flow={step:'welcome'};render()">Back</button>`;
+  const back = `<button class="btn" data-act="newFlow" data-arg="welcome">Back</button>`;
   let h;
   switch (flow.step) {
     case "welcome":
       h = `<h1>A wallet for Kindelia</h1><p class="muted">Hold, send and receive Ki. Nothing to download: the blockchain stays on the server, your keys stay with you.</p>
         <div style="display:grid;gap:10px;margin-top:18px">
-          <button class="btn primary wide" onclick="startCreate(this)">Create a new wallet</button>
-          <button class="btn wide" onclick="flow={step:'restore'};render()">Restore with 24 words</button>
-          <button class="btn wide" onclick="flow={step:'import'};render()">Import a wallet.key from the command line</button>
+          <button class="btn primary wide" data-act="startCreate" data-el>Create a new wallet</button>
+          <button class="btn wide" data-act="newFlow" data-arg="restore">Restore with 24 words</button>
+          <button class="btn wide" data-act="newFlow" data-arg="import">Import a wallet.key from the command line</button>
         </div>`; break;
     case "show":
       h = `<div class="steps"><i class="on"></i><i></i><i></i></div>
         <h1>Write down your recovery phrase</h1>
         <p class="muted">These 24 words are your wallet. Anyone who has them can take your Ki; if you lose them and this computer, your Ki is gone. Write them on paper and keep it safe. Don't take a screenshot.</p>
         <div class="words">${flow.words.map(w => `<div>${esc(w)}</div>`).join("")}</div>
-        <label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="wrote" style="width:auto" onchange="$('next1').disabled=!this.checked"> I wrote down all 24 words in order</label>
-        <div class="actions">${back}<button class="btn primary" id="next1" disabled onclick="flow.step='verify';render()">Next</button></div>`; break;
+        <label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="wrote" style="width:auto" data-change="toggleNext" data-el> I wrote down all 24 words in order</label>
+        <div class="actions">${back}<button class="btn primary" id="next1" disabled data-act="goStep" data-arg="verify">Next</button></div>`; break;
     case "verify":
       h = `<div class="steps"><i class="on"></i><i class="on"></i><i></i></div>
         <h1>Check your words</h1><p class="muted">Type these words from your paper.</p>
         ${flow.ask.map(i => `<label for="v${i}">Word ${i + 1}</label><input id="v${i}" autocomplete="off" autocapitalize="off" spellcheck="false">`).join("")}
         <div id="vErr" class="hidden"></div>
-        <div class="actions"><button class="btn" onclick="flow.step='show';render()">Show words again</button><button class="btn primary" onclick="verifyWords()">Next</button></div>`; break;
+        <div class="actions"><button class="btn" data-act="goStep" data-arg="show">Show words again</button><button class="btn primary" data-act="verifyWords">Next</button></div>`; break;
     case "password":
       h = `<div class="steps"><i class="on"></i><i class="on"></i><i class="on"></i></div>
         <h1>Set a password</h1>${pw}<div id="pErr" class="hidden"></div>
-        <div class="actions"><button class="btn primary wide" onclick="finishCreate(this)">Create wallet</button></div>`; break;
+        <div class="actions"><button class="btn primary wide" data-act="finishCreate" data-el>Create wallet</button></div>`; break;
     case "restore":
       h = `<h1>Restore your wallet</h1><p class="muted">Type your 24 words, separated by spaces. The 64-digit hex of a wallet.key works too.</p>
         <textarea id="phrase" class="mono" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
         ${pw}<div id="rErr" class="hidden"></div>
         <div class="note warn">Use one recovery phrase on one device at a time. If it's open elsewhere, close it there first.</div>
-        <div class="actions">${back}<button class="btn primary" onclick="restore(this)">Restore</button></div>`; break;
+        <div class="actions">${back}<button class="btn primary" data-act="restore" data-el>Restore</button></div>`; break;
     case "import":
       h = `<h1>Import a wallet.key</h1><p class="muted">Brings in the wallet you made with <code>kindelia key</code>. Choose <code>wallet.key</code> and its <code>.sent</code> files together, so the wallet knows which one-time keys were already used.</p>
         <label for="kfiles">wallet.key and .sent files</label><input id="kfiles" type="file" multiple>
         <label for="khex">Or paste the 64 hex digits of wallet.key</label><input id="khex" class="mono" autocomplete="off" spellcheck="false">
         ${pw}<div id="iErr" class="hidden"></div>
         <div class="note warn">After importing, send only from Ki Wallet, not with <code>kindelia send</code>, so the two never sign with the same key.</div>
-        <div class="actions">${back}<button class="btn primary" onclick="importKey(this)">Import</button></div>`; break;
+        <div class="actions">${back}<button class="btn primary" data-act="importKey" data-el>Import</button></div>`; break;
   }
   app.innerHTML = shell(h);
 }
@@ -728,9 +728,9 @@ function openReceive() {
   if (!S.address) return toast("Waiting for the node");
   dialog(`<h2>Receive Ki</h2>
     <img class="qr" alt="QR code of your address" src="${window.kiQr(S.address)}">
-    <div class="addrbox"><span class="mono">${S.address}</span><button class="btn sm" onclick="copy('${S.address}')">Copy</button></div>
+    <div class="addrbox"><span class="mono">${S.address}</span><button class="btn sm" data-act="copy" data-arg="${S.address}">Copy</button></div>
     <p class="muted small" style="margin-top:10px">Share this address to get paid. ${S.network.is_test ? "It belongs to this test network only; on mainnet you'll get a new address from the same recovery phrase." : ""}</p>
-    <div class="actions"><button class="btn wide" onclick="closeDlg()">Done</button></div>`);
+    <div class="actions"><button class="btn wide" data-act="closeDlg">Done</button></div>`);
 }
 
 function openSend(to) {
@@ -739,13 +739,13 @@ function openSend(to) {
     <label for="sTo">To</label>
     <input id="sTo" class="mono" placeholder="Address (64 hex digits)" value="${esc(to || "")}" list="cList" autocomplete="off">
     <datalist id="cList">${cs.map(c => `<option value="${c.addr}">${esc(c.name)}</option>`).join("")}</datalist>
-    ${cs.length ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${cs.map(c => `<button class="btn sm" onclick="$('sTo').value='${c.addr}'">${esc(c.name)}</button>`).join("")}</div>` : ""}
+    ${cs.length ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${cs.map(c => `<button class="btn sm" data-act="fillTo" data-arg="${c.addr}">${esc(c.name)}</button>`).join("")}</div>` : ""}
     <label for="sAmt">Amount</label>
-    <div class="row"><input id="sAmt" inputmode="decimal" placeholder="0.0"><button class="btn" style="flex:none" onclick="maxAmount()">Max</button></div>
+    <div class="row"><input id="sAmt" inputmode="decimal" placeholder="0.0"><button class="btn" style="flex:none" data-act="maxAmount">Max</button></div>
     <div class="muted small" style="margin-top:4px">Available: ${ki(S.balance)} Ki</div>
     <label for="sFeeX">Fee (Ki)</label><input id="sFeeX" value="${ki(S.settings.fee).replace(/,/g, "")}">
     <div id="sErr" class="hidden"></div>
-    <div class="actions"><button class="btn" onclick="closeDlg()">Cancel</button><button class="btn primary" style="flex:1" onclick="reviewSend()">Review</button></div>`);
+    <div class="actions"><button class="btn" data-act="closeDlg">Cancel</button><button class="btn primary" style="flex:1" data-act="reviewSend">Review</button></div>`);
   setTimeout(() => $(to ? "sAmt" : "sTo").focus(), 30);
 }
 function parseKi(s) {
@@ -774,15 +774,15 @@ function reviewSend() {
       <dt>Network</dt><dd>${S.network.is_test ? "Test network" : "Mainnet"}</dd></dl>
     <div class="note">Payments can't be undone. Check the address.</div>
     <div id="sErr" class="hidden"></div>
-    <div class="actions"><button class="btn" onclick="openSend('${to}')">Back</button><button class="btn primary" style="flex:1" id="sGo">Send ${ki(units)} Ki</button></div>`;
+    <div class="actions"><button class="btn" data-act="openSend" data-arg="${to}">Back</button><button class="btn primary" style="flex:1" id="sGo">Send ${ki(units)} Ki</button></div>`;
   $("sGo").onclick = async () => {
     const b = $("sGo"); b.disabled = true; b.textContent = "Signing…";
     const confirm_restored = !!($("sRest") && $("sRest").checked);
     try {
       const j = await api("send", { to, amount: amt, fee, confirm_restored });
       $("dlgBody").innerHTML = `<h2>Sent</h2><div class="note good">${ki(units)} Ki is on its way. ${esc(j.note === "waits for the next block" ? "It will be confirmed in the next block." : j.note)}</div>
-        <label>Payment ID</label><div class="addrbox"><span class="mono">${j.hash}</span><button class="btn sm" onclick="copy('${j.hash}')">Copy</button></div>
-        <div class="actions"><button class="btn primary wide" onclick="closeDlg()">Done</button></div>`;
+        <label>Payment ID</label><div class="addrbox"><span class="mono">${j.hash}</span><button class="btn sm" data-act="copy" data-arg="${j.hash}">Copy</button></div>
+        <div class="actions"><button class="btn primary wide" data-act="closeDlg">Done</button></div>`;
       refresh();
     } catch (e) {
       b.disabled = false; b.textContent = "Try again"; errBox("sErr", e);
@@ -796,9 +796,9 @@ function reviewSend() {
 
 function openReveal() {
   dialog(`<h2>Recovery phrase</h2><p class="muted">Enter your password. Make sure nobody can see your screen.</p>
-    <form onsubmit="event.preventDefault();reveal()"><input id="rvPw" type="password" placeholder="Password" autofocus>
+    <form data-submit="reveal"><input id="rvPw" type="password" placeholder="Password" autofocus>
     <div id="rvErr" class="hidden"></div>
-    <div class="actions"><button type="button" class="btn" onclick="closeDlg()">Cancel</button><button class="btn primary" style="flex:1">Show</button></div></form>`);
+    <div class="actions"><button type="button" class="btn" data-act="closeDlg">Cancel</button><button class="btn primary" style="flex:1">Show</button></div></form>`);
   setTimeout(() => $("rvPw").focus(), 30);
 }
 async function reveal() {
@@ -806,7 +806,7 @@ async function reveal() {
     const j = await api("reveal", { password: $("rvPw").value });
     $("dlgBody").innerHTML = `<h2>Recovery phrase</h2><div class="words">${j.words.map(w => `<div>${esc(w)}</div>`).join("")}</div>
       <details><summary class="muted small">Raw wallet.key (for the command-line client)</summary><div class="addrbox"><span class="mono">${j.hex}</span></div></details>
-      <div class="actions"><button class="btn primary wide" onclick="closeDlg()">Done</button></div>`;
+      <div class="actions"><button class="btn primary wide" data-act="closeDlg">Done</button></div>`;
   } catch (e) { errBox("rvErr", e); }
 }
 function openPassword() {
@@ -814,7 +814,7 @@ function openPassword() {
     <label for="opw">Current password</label><input id="opw" type="password">
     <label for="pw1">New password</label><input id="pw1" type="password"><label for="pw2">Repeat new password</label><input id="pw2" type="password">
     <div id="cpErr" class="hidden"></div>
-    <div class="actions"><button class="btn" onclick="closeDlg()">Cancel</button><button class="btn primary" style="flex:1" onclick="changePw(this)">Change</button></div>`);
+    <div class="actions"><button class="btn" data-act="closeDlg">Cancel</button><button class="btn primary" style="flex:1" data-act="changePw" data-el>Change</button></div>`);
 }
 async function changePw(btn) {
   const pw = checkPw("cpErr"); if (!pw) return;
@@ -828,7 +828,7 @@ function openRemove() {
     <label for="rmPw">Password</label><input id="rmPw" type="password">
     <label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="rmOk" style="width:auto"> I have my recovery phrase</label>
     <div id="rmErr" class="hidden"></div>
-    <div class="actions"><button class="btn" onclick="closeDlg()">Cancel</button><button class="btn danger" style="flex:1" onclick="removeWallet(this)">Remove</button></div>`);
+    <div class="actions"><button class="btn" data-act="closeDlg">Cancel</button><button class="btn danger" style="flex:1" data-act="removeWallet" data-el>Remove</button></div>`);
 }
 async function removeWallet(btn) {
   if (!$("rmOk").checked) return errBox("rmErr", "Tick the box to confirm you have your recovery phrase.");
@@ -876,6 +876,33 @@ async function delContact(i) {
   const cs = [...S.settings.contacts]; cs.splice(i, 1);
   await api("contacts", { contacts: cs }); await refresh();
 }
+
+/* Delegated event handling: no inline handlers, so the page runs under a strict CSP (browser extension). */
+function setTab(k) { tab = k; render(); }
+function goStep(s) { flow.step = s; render(); }
+function newFlow(s) { flow = { step: s }; render(); }
+function fillTo(a) { $("sTo").value = a; }
+function toggleNext(el) { $("next1").disabled = !el.checked; }
+function saveAutolock(el) { return saveSettings({ autolock: +el.value }); }
+function kiDispatch(el, name, ev) {
+  const f = window[name];
+  if (typeof f !== "function") return console.error("no handler", name);
+  if (el.hasAttribute("data-el")) return f(el, ev);
+  if (el.hasAttribute("data-arg")) return f(el.getAttribute("data-arg"), ev);
+  return f();
+}
+document.addEventListener("click", ev => {
+  const el = ev.target.closest("[data-act]");
+  if (el && !el.disabled) kiDispatch(el, el.dataset.act, ev);
+});
+document.addEventListener("change", ev => {
+  const el = ev.target.closest("[data-change]");
+  if (el) kiDispatch(el, el.dataset.change, ev);
+});
+document.addEventListener("submit", ev => {
+  const el = ev.target.closest("[data-submit]");
+  if (el) { ev.preventDefault(); kiDispatch(el, el.dataset.submit, ev); }
+});
 
 refresh();
 setInterval(refresh, 3000);
@@ -998,7 +1025,7 @@ setInterval(refresh, 3000);
       else line = "Mining is off. <span class='k-dim'>Turn it on and rewards land here.</span>";
       hero.querySelector(".actions").insertAdjacentHTML("beforebegin", "<div class='k-headline'>" + line + "</div>");
       if (!mining && managed && S.online) {
-        hero.querySelector(".actions").insertAdjacentHTML("beforeend", "<button class='btn onfield' onclick=\"tab='mining';render()\">Start mining →</button>");
+        hero.querySelector(".actions").insertAdjacentHTML("beforeend", "<button class='btn onfield' data-act=\"setTab\" data-arg=\"mining\">Start mining →</button>");
       }
       KindMotion.clockSkew = (S.now || Date.now() / 1000) - Date.now() / 1000;
       if (!hero.nextElementSibling || !hero.nextElementSibling.classList.contains("k-proof")) hero.insertAdjacentHTML("afterend", proof());
@@ -1008,7 +1035,7 @@ setInterval(refresh, 3000);
     if (empty && tab === "wallet" && !empty.querySelector("button")) {
       empty.innerHTML = "<div style='font-weight:600;color:var(--text);font-size:15px'>No activity yet</div>" +
         "<div style='margin:4px 0 14px'>Payments and mining rewards show up here as they happen.</div>" +
-        "<div style='display:flex;gap:8px;justify-content:center'><button class='btn primary' onclick=\"tab='mining';render()\">Start mining</button><button class='btn' onclick='openReceive()'>Show my address</button></div>";
+        "<div style='display:flex;gap:8px;justify-content:center'>" + (S.node && S.node.mode === "light" ? "<button class='btn primary' data-act='openReceive'>Show my address</button>" : "<button class='btn primary' data-act=\"setTab\" data-arg=\"mining\">Start mining</button><button class='btn' data-act='openReceive'>Show my address</button>") + "</div>";
     }
     // New activity rows arrive with a soft flash.
     const first = app.querySelector(".card .list li");
