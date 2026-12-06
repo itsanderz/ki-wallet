@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const out = join(root, "dist/web");
 const i = process.argv.indexOf("--gateway");
-const gateway = i > 0 ? process.argv[i + 1] : process.env.KI_GATEWAY || "https://kindeliascan.com/api";
+const gateway = i > 0 ? process.argv[i + 1] : process.env.KI_GATEWAY || "https://kindeliascan.com/wallet/api";
 mkdirSync(out, { recursive: true });
 await build({
   entryPoints: [join(root, "app/src/main.js")],

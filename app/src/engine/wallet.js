@@ -6,7 +6,7 @@
 
 import { NodeClient } from "./node.js";
 
-export const DEFAULT_GATEWAY = "https://kindeliascan.com/api";
+export const DEFAULT_GATEWAY = "https://kindeliascan.com/wallet/api";
 const RESTORE_QUIET = 600;  // seconds without a stray Tx before a restored send
 
 // ------------------------------------------------------------------ storage

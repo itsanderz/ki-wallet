@@ -14,7 +14,7 @@ permissions:
   contents: write
 
 env:
-  KI_GATEWAY: ${{ vars.KI_GATEWAY || 'https://kindeliascan.com/api' }}
+  KI_GATEWAY: ${{ vars.KI_GATEWAY || 'https://kindeliascan.com/wallet/api' }}
 
 jobs:
   desktop:

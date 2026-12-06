@@ -53,7 +53,7 @@ Web wallet, desktop app and browser extension:
 
 ```sh
 npm ci
-node scripts/build-app.mjs --gateway https://kindeliascan.com/api   # dist/web
+node scripts/build-app.mjs --gateway https://kindeliascan.com/wallet/api   # dist/web
 node scripts/build-extension.mjs                                    # dist/extension (Chrome, Edge, Brave)
 npx tauri build --config desktop/src-tauri/tauri.conf.json           # desktop installers
 ```
