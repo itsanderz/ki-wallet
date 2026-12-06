@@ -1,11 +1,14 @@
 name: Release
 # Builds the desktop installers (Windows, macOS, Linux), the web wallet, the
 # browser extension and the gateway, and attaches them to a draft release.
-# Run it from the Actions tab, or push a tag like v0.2.0.
+# Run it from the Actions tab, push a tag like v0.2.0, or push to the
+# `release` branch (the release is named after the version in
+# desktop/src-tauri/tauri.conf.json).
 on:
   workflow_dispatch:
   push:
     tags: ["v*"]
+    branches: [release]
 
 permissions:
   contents: write
