@@ -1,0 +1,13 @@
+{
+  "name": "ki-wallet",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "wasm": "wasm-pack build crates/ki-wasm --release --target web --out-dir ../../pkg/web && wasm-pack build crates/ki-wasm --release --target nodejs --out-dir ../../pkg/node",
+    "build": "node scripts/build-app.mjs",
+    "serve": "node scripts/serve.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.24.2"
+  }
+}

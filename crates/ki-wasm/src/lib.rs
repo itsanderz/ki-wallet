@@ -185,3 +185,17 @@ pub fn format_sent_file(record: JsValue) -> Result<String, JsError> {
 pub fn main_level() -> u32 {
     core::MAIN_LEVEL
 }
+
+/// A QR code of `text` (an address) as an SVG document.
+#[wasm_bindgen(js_name = qrSvg)]
+pub fn qr_svg(text: &str) -> Result<String, JsError> {
+    let code = qrcode::QrCode::with_error_correction_level(text.as_bytes(), qrcode::EcLevel::M)
+        .map_err(|e| JsError::new(&e.to_string()))?;
+    Ok(code
+        .render::<qrcode::render::svg::Color>()
+        .min_dimensions(220, 220)
+        .quiet_zone(true)
+        .dark_color(qrcode::render::svg::Color("#000000"))
+        .light_color(qrcode::render::svg::Color("#ffffff"))
+        .build())
+}
