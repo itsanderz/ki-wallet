@@ -1,0 +1,24 @@
+[package]
+name = "ki-wallet-desktop"
+description = "Ki Wallet for Windows, macOS and Linux"
+version = "0.2.0"
+edition = "2021"
+license = "MIT"
+
+[lib]
+name = "ki_wallet_desktop"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true

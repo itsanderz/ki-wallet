@@ -1,0 +1,101 @@
+name: Release
+# Builds the desktop installers (Windows, macOS, Linux), the web wallet, the
+# browser extension and the gateway, and attaches them to a draft release.
+# Run it from the Actions tab, or push a tag like v0.2.0.
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+env:
+  KI_GATEWAY: ${{ vars.KI_GATEWAY || 'https://kindeliascan.com/api' }}
+
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            args: ""
+          - os: windows-latest
+            args: ""
+          - os: macos-latest
+            args: "--target aarch64-apple-darwin"
+          - os: macos-latest
+            args: "--target x86_64-apple-darwin"
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown${{ matrix.os == 'macos-latest' && ',aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ". -> target\ndesktop/src-tauri -> target"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Linux packages
+        if: matrix.os == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+      - name: Install wasm-pack
+        run: cargo install wasm-pack --locked
+      - name: Build the app
+        shell: bash
+        run: |
+          wasm-pack build crates/ki-wasm --release --target web --out-dir ../../pkg/web
+          npm ci
+          node scripts/build-app.mjs --gateway "$KI_GATEWAY"
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: desktop
+          tauriScript: npx tauri
+          args: ${{ matrix.args }}
+          tagName: ${{ github.ref_type == 'tag' && github.ref_name || 'v__VERSION__' }}
+          releaseName: "Ki Wallet ${{ github.ref_type == 'tag' && github.ref_name || 'v__VERSION__' }}"
+          releaseBody: |
+            Ki Wallet for Kindelia. Light mode: no blockchain download, keys stay on your device.
+            Kindelia's mainnet has not launched; until it does, coins on test networks have no value.
+            These builds are not code-signed yet, so Windows and macOS will warn before opening them.
+          releaseDraft: true
+          prerelease: true
+
+  web-extension-gateway:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install wasm-pack
+        run: cargo install wasm-pack --locked
+      - name: Build
+        run: |
+          wasm-pack build crates/ki-wasm --release --target web --out-dir ../../pkg/web
+          npm ci
+          node scripts/build-app.mjs --gateway "$KI_GATEWAY"
+          (cd dist/web && zip -qr ../../ki-wallet-web.zip .)
+          if [ -f scripts/build-extension.mjs ]; then node scripts/build-extension.mjs --gateway "$KI_GATEWAY" && (cd dist/extension && zip -qr ../../ki-wallet-extension.zip .); fi
+          cargo build --release -p ki-gateway
+          cp target/release/ki-gateway ki-gateway-linux-x86_64
+      - name: Attach to the draft release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          V=$(node -p "require('./desktop/src-tauri/tauri.conf.json').version")
+          TAG=${{ github.ref_type == 'tag' && github.ref_name || '' }}
+          TAG=${TAG:-v$V}
+          for i in $(seq 1 60); do gh release view "$TAG" >/dev/null 2>&1 && break; sleep 20; done
+          gh release upload "$TAG" ki-wallet-web.zip ki-gateway-linux-x86_64 $(ls ki-wallet-extension.zip 2>/dev/null) --clobber

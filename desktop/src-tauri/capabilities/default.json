@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "The wallet window needs no native APIs.",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}
