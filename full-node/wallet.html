@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="wallet-token" content="__TOKEN__">
+<title>Ki Wallet</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%233857d8%22/%3E%3Ctext x=%2216%22 y=%2221%22 font-family=%22sans-serif%22 font-size=%2214%22 font-weight=%22800%22 fill=%22white%22 text-anchor=%22middle%22%3EKi%3C/text%3E%3C/svg%3E">
+<style>
+/* Kind design tokens v2 (see design-system/kind-tokens.css) */
+:root {
+  color-scheme: light;
+  /* type */
+  --font-sans: "Inter Variable", "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Mono", ui-monospace, "SF Mono", Consolas, monospace;
+  --text-xs: 12px; --text-sm: 13px; --text-base: 14px; --text-md: 16px; --text-lg: 20px; --text-xl: 28px; --text-2xl: 40px;
+  --leading: 1.5; --leading-tight: 1.2;
+  --weight-normal: 450; --weight-medium: 550; --weight-semibold: 620; --weight-bold: 700;
+  /* space (4px grid) */
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px; --space-12: 48px;
+  /* radius */
+  --radius-sm: 6px; --radius: 8px; --radius-lg: 12px; --radius-xl: 16px; --radius-full: 999px;
+  /* control sizes */
+  --control-sm: 28px; --control: 34px; --control-lg: 40px;
+  --ease: cubic-bezier(.2,.7,.2,1); --dur: 140ms;
+  /* minimal maximalism: quiet structure, loud moments */
+  --text-display: clamp(56px, 8vw, 96px); --text-display-sm: clamp(40px, 5.5vw, 64px);
+  --weight-display: 760; --tracking-display: -0.045em;
+  --text-eyebrow: 11px; --tracking-eyebrow: 0.14em;
+  --radius-field: 24px;
+
+  --gray-1: #fcfdfe; --gray-2: #f7f8fc; --gray-3: #eef1f6; --gray-4: #e6e9ef; --gray-5: #dde1e7; --gray-6: #d2d6dc;
+  --gray-7: #bdc1c9; --gray-8: #898e96; --gray-9: #6b707a; --gray-10: #5d626b; --gray-11: #50555e; --gray-12: #1f232a;
+  --ki-1: #fcfdfe; --ki-2: #f6f8fe; --ki-3: #ecf1fe; --ki-4: #e0e9fe; --ki-5: #d4e0ff; --ki-6: #c4d5fe;
+  --ki-7: #a7bfff; --ki-8: #6787e8; --ki-9: #3857d8; --ki-10: #2c47c7; --ki-11: #2e49b2; --ki-12: #111d4d;
+  --green-1: #f8fffa; --green-2: #effcf2; --green-3: #e1f8e6; --green-4: #d1f4d9; --green-5: #c0eecb; --green-6: #ade6bb;
+  --green-7: #8fd4a1; --green-8: #4ea268; --green-9: #038342; --green-10: #047239; --green-11: #016732; --green-12: #012b12;
+  --amber-1: #fffcfa; --amber-2: #fff7ee; --amber-3: #ffeedb; --amber-4: #ffe5c5; --amber-5: #ffdaad; --amber-6: #facd95;
+  --amber-7: #ebb672; --amber-8: #bd7f20; --amber-9: #f7a307; --amber-10: #e39502; --amber-11: #764b00; --amber-12: #331e00;
+  --red-1: #fefcfc; --red-2: #fef6f6; --red-3: #ffecea; --red-4: #fee2de; --red-5: #fed6d1; --red-6: #fec5c0;
+  --red-7: #fea69e; --red-8: #da635e; --red-9: #ce2930; --red-10: #bc0b20; --red-11: #9e141e; --red-12: #45080a;
+
+  /* surfaces */
+  --bg: var(--gray-2);            /* page */
+  --surface: #ffffff;          /* cards, panels */
+  --surface-raised: #ffffff;   /* menus, dialogs */
+  --surface-sunken: var(--gray-2);   /* inputs, code wells */
+  --hover: var(--gray-3);         /* row and ghost-button hover */
+  --active: var(--gray-4);        /* pressed, selected */
+  /* lines */
+  --border: var(--gray-5);          /* hairline dividers, card edges */
+  --border-strong: var(--gray-8);   /* inputs, controls (>= 3:1) */
+  /* text */
+  --text: var(--gray-12);           /* body, headings */
+  --text-muted: var(--gray-11);     /* labels, secondary copy */
+  --text-subtle: var(--gray-10);    /* captions, placeholders (still >= 4.5:1) */
+  /* brand */
+  --accent: var(--ki-9);            /* primary buttons, selected tabs */
+  --accent-hover: var(--ki-10);
+  --on-accent: #ffffff;
+  --accent-text: var(--ki-11);      /* links, accent text on any surface */
+  --accent-soft: var(--ki-3);       /* tinted backgrounds */
+  --accent-border: var(--ki-6);
+  --focus: var(--ki-9);             /* focus ring */
+  /* status: soft bg, border, solid, text, text on solid */
+  --success-soft: var(--green-3); --success-border: var(--green-6); --success: var(--green-9); --success-text: var(--green-11); --on-success: #ffffff;
+  --warning-soft: var(--amber-3); --warning-border: var(--amber-6); --warning: var(--amber-9); --warning-text: var(--amber-11); --on-warning: var(--amber-12);
+  --danger-soft: var(--red-3);    --danger-border: var(--red-6);    --danger: var(--red-9);    --danger-text: var(--red-11);    --on-danger: #ffffff;
+  --info-soft: var(--ki-3);       --info-border: var(--ki-6);       --info: var(--ki-9);       --info-text: var(--ki-11);       --on-info: #ffffff;
+  /* data viz: fixed order, never cycled; validated for colour-blind separation */
+  --series-1: #3857d8; --series-2: #f47230; --series-3: #00b894; --series-4: #f2a600;
+  --series-5: #ee7fac; --series-6: #008a17; --series-7: #8f3fc9; --series-8: #ec4647;
+  --chart-grid: var(--gray-4); --chart-axis: var(--gray-7); --chart-fill: color-mix(in oklab, var(--series-1) 12%, transparent);
+  --shadow-sm: 0 1px 2px rgb(16 18 24 / 0.06);
+  --shadow-md: 0 4px 16px -4px rgb(16 18 24 / 0.12), 0 1px 3px rgb(16 18 24 / 0.06);
+  --scrim: rgb(10 11 14 / 0.45);
+  /* feature field: the one loud surface per screen (hero balance, headline stat) */
+  --field: var(--ki-12);
+  --field-border: var(--ki-12);
+  --on-field: #ffffff;
+  --on-field-muted: #bcc0cd;
+  --field-line: rgb(255 255 255 / 0.2);
+  /* spark: electric aqua, for live and highlight marks; text only on field or dark */
+  --spark: #3ef7d7;
+  --on-spark: #111d4d;
+  --spark-text: #007463;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+  --gray-1: #0a0b0e; --gray-2: #101215; --gray-3: #191b1f; --gray-4: #212429; --gray-5: #292c31; --gray-6: #33363d;
+  --gray-7: #44484f; --gray-8: #6a6f78; --gray-9: #8d929c; --gray-10: #9ca2ac; --gray-11: #b9bec6; --gray-12: #ebedf1;
+  --ki-1: #050a1a; --ki-2: #091025; --ki-3: #0e1838; --ki-4: #121f4b; --ki-5: #17265d; --ki-6: #1d2f71;
+  --ki-7: #2a408e; --ki-8: #4866c8; --ki-9: #4264e6; --ki-10: #3857d8; --ki-11: #a2bcff; --ki-12: #e5edff;
+  --green-1: #030f06; --green-2: #05160a; --green-3: #04220f; --green-4: #012c12; --green-5: #013617; --green-6: #01421e;
+  --green-7: #03572a; --green-8: #258349; --green-9: #32b364; --green-10: #46c473; --green-11: #84d39a; --green-12: #d6f7dd;
+  --amber-1: #130900; --amber-2: #1c0e00; --amber-3: #281701; --amber-4: #341e00; --amber-5: #3e2601; --amber-6: #4c2f01;
+  --amber-7: #633f03; --amber-8: #976203; --amber-9: #ffa914; --amber-10: #fec171; --amber-11: #edb162; --amber-12: #ffe9d0;
+  --red-1: #180504; --red-2: #220807; --red-3: #330c0b; --red-4: #440d0d; --red-5: #530e10; --red-6: #651214;
+  --red-7: #801f20; --red-8: #b8403d; --red-9: #d73337; --red-10: #c9222b; --red-11: #ffa098; --red-12: #fee7e4;
+
+  /* surfaces */
+  --bg: var(--gray-1);            /* page */
+  --surface: var(--gray-2);          /* cards, panels */
+  --surface-raised: var(--gray-3);   /* menus, dialogs */
+  --surface-sunken: var(--gray-1);   /* inputs, code wells */
+  --hover: var(--gray-4);         /* row and ghost-button hover */
+  --active: var(--gray-5);        /* pressed, selected */
+  /* lines */
+  --border: var(--gray-5);          /* hairline dividers, card edges */
+  --border-strong: var(--gray-8);   /* inputs, controls (>= 3:1) */
+  /* text */
+  --text: var(--gray-12);           /* body, headings */
+  --text-muted: var(--gray-11);     /* labels, secondary copy */
+  --text-subtle: var(--gray-10);    /* captions, placeholders (still >= 4.5:1) */
+  /* brand */
+  --accent: var(--ki-9);            /* primary buttons, selected tabs */
+  --accent-hover: var(--ki-10);
+  --on-accent: #ffffff;
+  --accent-text: var(--ki-11);      /* links, accent text on any surface */
+  --accent-soft: var(--ki-3);       /* tinted backgrounds */
+  --accent-border: var(--ki-6);
+  --focus: var(--ki-9);             /* focus ring */
+  /* status: soft bg, border, solid, text, text on solid */
+  --success-soft: var(--green-3); --success-border: var(--green-6); --success: var(--green-9); --success-text: var(--green-11); --on-success: var(--gray-1);
+  --warning-soft: var(--amber-3); --warning-border: var(--amber-6); --warning: var(--amber-9); --warning-text: var(--amber-11); --on-warning: var(--amber-1);
+  --danger-soft: var(--red-3);    --danger-border: var(--red-6);    --danger: var(--red-9);    --danger-text: var(--red-11);    --on-danger: #ffffff;
+  --info-soft: var(--ki-3);       --info-border: var(--ki-6);       --info: var(--ki-9);       --info-text: var(--ki-11);       --on-info: #ffffff;
+  /* data viz: fixed order, never cycled; validated for colour-blind separation */
+  --series-1: #5b7ffb; --series-2: #e76624; --series-3: #00a888; --series-4: #d28e05;
+  --series-5: #e24d8b; --series-6: #0aac23; --series-7: #a879ec; --series-8: #eb6263;
+  --chart-grid: var(--gray-4); --chart-axis: var(--gray-7); --chart-fill: color-mix(in oklab, var(--series-1) 18%, transparent);
+  --shadow-sm: 0 1px 2px rgb(16 18 24 / 0.4);
+  --shadow-md: 0 4px 16px -4px rgb(16 18 24 / 0.5), 0 1px 3px rgb(16 18 24 / 0.4);
+  --scrim: rgb(10 11 14 / 0.65);
+  /* feature field: the one loud surface per screen (hero balance, headline stat) */
+  --field: var(--ki-5);
+  --field-border: var(--ki-6);
+  --on-field: #ffffff;
+  --on-field-muted: #c3c7d5;
+  --field-line: rgb(255 255 255 / 0.2);
+  /* spark: electric aqua, for live and highlight marks; text only on field or dark */
+  --spark: #3ef7d7;
+  --on-spark: #111d4d;
+  --spark-text: #3ef7d7;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --gray-1: #0a0b0e; --gray-2: #101215; --gray-3: #191b1f; --gray-4: #212429; --gray-5: #292c31; --gray-6: #33363d;
+  --gray-7: #44484f; --gray-8: #6a6f78; --gray-9: #8d929c; --gray-10: #9ca2ac; --gray-11: #b9bec6; --gray-12: #ebedf1;
+  --ki-1: #050a1a; --ki-2: #091025; --ki-3: #0e1838; --ki-4: #121f4b; --ki-5: #17265d; --ki-6: #1d2f71;
+  --ki-7: #2a408e; --ki-8: #4866c8; --ki-9: #4264e6; --ki-10: #3857d8; --ki-11: #a2bcff; --ki-12: #e5edff;
+  --green-1: #030f06; --green-2: #05160a; --green-3: #04220f; --green-4: #012c12; --green-5: #013617; --green-6: #01421e;
+  --green-7: #03572a; --green-8: #258349; --green-9: #32b364; --green-10: #46c473; --green-11: #84d39a; --green-12: #d6f7dd;
+  --amber-1: #130900; --amber-2: #1c0e00; --amber-3: #281701; --amber-4: #341e00; --amber-5: #3e2601; --amber-6: #4c2f01;
+  --amber-7: #633f03; --amber-8: #976203; --amber-9: #ffa914; --amber-10: #fec171; --amber-11: #edb162; --amber-12: #ffe9d0;
+  --red-1: #180504; --red-2: #220807; --red-3: #330c0b; --red-4: #440d0d; --red-5: #530e10; --red-6: #651214;
+  --red-7: #801f20; --red-8: #b8403d; --red-9: #d73337; --red-10: #c9222b; --red-11: #ffa098; --red-12: #fee7e4;
+
+  /* surfaces */
+  --bg: var(--gray-1);            /* page */
+  --surface: var(--gray-2);          /* cards, panels */
+  --surface-raised: var(--gray-3);   /* menus, dialogs */
+  --surface-sunken: var(--gray-1);   /* inputs, code wells */
+  --hover: var(--gray-4);         /* row and ghost-button hover */
+  --active: var(--gray-5);        /* pressed, selected */
+  /* lines */
+  --border: var(--gray-5);          /* hairline dividers, card edges */
+  --border-strong: var(--gray-8);   /* inputs, controls (>= 3:1) */
+  /* text */
+  --text: var(--gray-12);           /* body, headings */
+  --text-muted: var(--gray-11);     /* labels, secondary copy */
+  --text-subtle: var(--gray-10);    /* captions, placeholders (still >= 4.5:1) */
+  /* brand */
+  --accent: var(--ki-9);            /* primary buttons, selected tabs */
+  --accent-hover: var(--ki-10);
+  --on-accent: #ffffff;
+  --accent-text: var(--ki-11);      /* links, accent text on any surface */
+  --accent-soft: var(--ki-3);       /* tinted backgrounds */
+  --accent-border: var(--ki-6);
+  --focus: var(--ki-9);             /* focus ring */
+  /* status: soft bg, border, solid, text, text on solid */
+  --success-soft: var(--green-3); --success-border: var(--green-6); --success: var(--green-9); --success-text: var(--green-11); --on-success: var(--gray-1);
+  --warning-soft: var(--amber-3); --warning-border: var(--amber-6); --warning: var(--amber-9); --warning-text: var(--amber-11); --on-warning: var(--amber-1);
+  --danger-soft: var(--red-3);    --danger-border: var(--red-6);    --danger: var(--red-9);    --danger-text: var(--red-11);    --on-danger: #ffffff;
+  --info-soft: var(--ki-3);       --info-border: var(--ki-6);       --info: var(--ki-9);       --info-text: var(--ki-11);       --on-info: #ffffff;
+  /* data viz: fixed order, never cycled; validated for colour-blind separation */
+  --series-1: #5b7ffb; --series-2: #e76624; --series-3: #00a888; --series-4: #d28e05;
+  --series-5: #e24d8b; --series-6: #0aac23; --series-7: #a879ec; --series-8: #eb6263;
+  --chart-grid: var(--gray-4); --chart-axis: var(--gray-7); --chart-fill: color-mix(in oklab, var(--series-1) 18%, transparent);
+  --shadow-sm: 0 1px 2px rgb(16 18 24 / 0.4);
+  --shadow-md: 0 4px 16px -4px rgb(16 18 24 / 0.5), 0 1px 3px rgb(16 18 24 / 0.4);
+  --scrim: rgb(10 11 14 / 0.65);
+  /* feature field: the one loud surface per screen (hero balance, headline stat) */
+  --field: var(--ki-5);
+  --field-border: var(--ki-6);
+  --on-field: #ffffff;
+  --on-field-muted: #c3c7d5;
+  --field-line: rgb(255 255 255 / 0.2);
+  /* spark: electric aqua, for live and highlight marks; text only on field or dark */
+  --spark: #3ef7d7;
+  --on-spark: #111d4d;
+  --spark-text: #3ef7d7;
+}
+
+  /* Legacy names used by the wallet's markup and scripts, mapped to Kind tokens */
+  :root, :root[data-theme] {
+    --page: var(--bg); --ink: var(--text); --ink-2: var(--text-muted); --line: var(--border);
+    --soft: var(--hover); --accent-ink: var(--on-accent);
+    --good: var(--success-text); --bad: var(--danger-text); --warn: var(--warning-text); --warn-bg: var(--warning-soft);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-sans);
+         font-size: var(--text-base); line-height: var(--leading); font-weight: var(--weight-normal);
+         -webkit-font-smoothing: antialiased; }
+  main { max-width: 880px; margin: 0 auto; padding: 0 20px 64px; }
+  h1 { font-size: 22px; margin: 0 0 6px; font-weight: var(--weight-semibold); letter-spacing: -.02em; line-height: var(--leading-tight); }
+  h2 { font-size: 16px; margin: 0 0 12px; font-weight: var(--weight-semibold); letter-spacing: -.01em; line-height: var(--leading-tight); }
+  h3 { font-size: var(--text-xs); margin: 20px 0 8px; color: var(--text-subtle); font-weight: var(--weight-medium);
+       text-transform: uppercase; letter-spacing: .06em; }
+  p { margin: 0 0 12px; }
+  .muted { color: var(--text-muted); } .small { font-size: var(--text-sm); }
+  .mono, code { font-family: var(--font-mono); font-size: 12.5px; }
+  .break { word-break: break-all; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  ::selection { background: var(--ki-5); }
+  header { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+           margin: 0 calc(50% - 50vw) 16px; padding: 12px max(20px, calc(50vw - 420px)); border-bottom: 1px solid var(--border);
+           background: color-mix(in oklab, var(--bg) 85%, transparent); backdrop-filter: saturate(1.4) blur(10px); }
+  .brand { font-weight: var(--weight-bold); font-size: 15px; display: flex; align-items: center; gap: 8px; letter-spacing: -.01em; }
+  .logo { width: 24px; height: 24px; border-radius: 7px; color: var(--on-accent);
+          background: linear-gradient(135deg, var(--ki-8), var(--ki-10));
+          display: grid; place-items: center; font-weight: 800; font-size: 12px; }
+  .spacer { flex: 1; }
+  .pill { font-size: var(--text-xs); font-weight: var(--weight-medium); height: 22px; padding: 0 9px; border-radius: var(--radius-full);
+          border: 1px solid var(--border); background: var(--surface); color: var(--text-muted);
+          display: inline-flex; gap: 6px; align-items: center; white-space: nowrap; }
+  .pill.test { background: var(--warning-soft); color: var(--warning-text); border-color: var(--warning-border); }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-subtle); }
+  .dot.on { background: var(--success); } .dot.off { background: var(--danger); }
+  nav { display: flex; gap: 2px; border-bottom: 1px solid var(--border); margin-bottom: 18px; overflow-x: auto; }
+  nav button { font: inherit; font-weight: var(--weight-medium); background: none; border: none; padding: 9px 12px; cursor: pointer;
+               color: var(--text-muted); border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+  nav button:hover { color: var(--text); }
+  nav button.on { color: var(--text); border-bottom-color: var(--accent); }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 18px; margin-bottom: 12px; }
+  .center { max-width: 480px; margin: 48px auto; }
+  .balance { font-size: var(--text-2xl); font-weight: var(--weight-bold); font-variant-numeric: tabular-nums; letter-spacing: -.03em; line-height: 1.1; }
+  .balance small { font-size: 18px; color: var(--text-muted); font-weight: var(--weight-semibold); letter-spacing: 0; }
+  .actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  .btn { font: inherit; font-size: var(--text-base); height: var(--control); padding: 0 14px; border-radius: var(--radius);
+         border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer;
+         font-weight: var(--weight-medium); display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+         transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease); white-space: nowrap; }
+  .btn:hover { background: var(--hover); }
+  .btn:active { background: var(--active); }
+  .btn.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+  .btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+  .btn.danger { color: var(--danger-text); }
+  .btn.danger:hover { background: var(--danger-soft); border-color: var(--danger-border); }
+  .btn.wide { width: 100%; height: var(--control-lg); }
+  .btn.sm { font-size: var(--text-sm); height: var(--control-sm); padding: 0 10px; border-radius: var(--radius-sm); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  label { display: block; font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--text-muted); margin: 12px 0 6px; }
+  input, textarea, select { font: inherit; width: 100%; padding: 8px 12px; min-height: var(--control); border-radius: var(--radius);
+         border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); }
+  input::placeholder, textarea::placeholder { color: var(--text-subtle); }
+  textarea { resize: vertical; min-height: 90px; }
+  input:focus, textarea:focus, select:focus { outline: none; border-color: var(--focus);
+         box-shadow: 0 0 0 3px color-mix(in oklab, var(--focus) 25%, transparent); }
+  .row { display: flex; gap: 10px; align-items: center; } .row > * { flex: 1; }
+  .addrbox { display: flex; gap: 8px; align-items: center; background: var(--surface-sunken); border: 1px solid var(--border);
+             border-radius: var(--radius); padding: 8px 10px; margin-top: 8px; }
+  .addrbox .mono { flex: 1; word-break: break-all; }
+  .list { margin: 0; padding: 0; list-style: none; }
+  .list li { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--border); }
+  .list li:first-child { border-top: none; }
+  .ico { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; flex: none;
+         background: var(--surface-sunken); border: 1px solid var(--border); font-size: 14px; }
+  .ico.in { color: var(--success-text); background: var(--success-soft); border-color: var(--success-border); }
+  .ico.out { color: var(--text-muted); }
+  .ico.mine { color: var(--accent-text); background: var(--accent-soft); border-color: var(--accent-border); }
+  .grow { flex: 1; min-width: 0; } .grow .mono { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+  .amt { font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+  .amt.in { color: var(--success-text); }
+  .empty { color: var(--text-muted); text-align: center; padding: 24px 0; }
+  .note { padding: 10px 12px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface-sunken);
+          font-size: var(--text-sm); margin: 10px 0; }
+  .note.warn { background: var(--warning-soft); border-color: var(--warning-border); color: var(--warning-text); }
+  .note.bad { background: var(--danger-soft); border-color: var(--danger-border); color: var(--danger-text); }
+  .note.good { background: var(--success-soft); border-color: var(--success-border); color: var(--success-text); }
+  .words { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; counter-reset: w; }
+  .words div { background: var(--surface-sunken); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 7px 9px;
+               font-family: var(--font-mono); font-size: 13px; }
+  .words div::before { counter-increment: w; content: counter(w) ". "; color: var(--text-subtle); font-size: 12px; }
+  @media (max-width: 520px) { .words { grid-template-columns: repeat(2, 1fr); } }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+  .tile { background: var(--surface-sunken); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; }
+  .tile .k { font-size: var(--text-xs); font-weight: var(--weight-medium); color: var(--text-subtle); }
+  .tile .v { font-size: var(--text-lg); font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; font-size: var(--text-base); }
+  dt { color: var(--text-muted); } dd { margin: 0; text-align: right; word-break: break-all; }
+  .switch { display: flex; align-items: center; gap: 12px; }
+  .toggle { position: relative; width: 40px; height: 24px; flex: none; }
+  .toggle input { opacity: 0; width: 0; height: 0; min-height: 0; }
+  .toggle span { position: absolute; inset: 0; background: var(--gray-7); border-radius: 99px; cursor: pointer; transition: var(--dur) var(--ease); }
+  .toggle span::before { content: ""; position: absolute; width: 18px; height: 18px; left: 3px; top: 3px;
+                         background: #fff; border-radius: 50%; transition: var(--dur) var(--ease); box-shadow: var(--shadow-sm); }
+  .toggle input:checked + span { background: var(--accent); }
+  .toggle input:checked + span::before { transform: translateX(16px); }
+  .toggle input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 2px; }
+  dialog { border: 1px solid var(--border); border-radius: var(--radius-xl); padding: 0; background: var(--surface-raised); color: var(--text);
+           width: min(460px, calc(100vw - 24px)); box-shadow: var(--shadow-md); }
+  dialog::backdrop { background: var(--scrim); }
+  dialog .body { padding: 20px; }
+  .qr { width: 220px; height: 220px; margin: 6px auto 12px; display: block; border-radius: var(--radius); background: #fff; padding: 8px; }
+  .seg { display: flex; padding: 2px; gap: 2px; background: var(--surface-sunken); border: 1px solid var(--border); border-radius: var(--radius); }
+  .seg button { flex: 1; font: inherit; font-size: var(--text-sm); font-weight: var(--weight-medium); height: 28px; padding: 0 8px;
+                background: none; border: none; border-radius: 6px; color: var(--text-muted); cursor: pointer; }
+  .seg button + button { border-left: none; }
+  .seg button.on { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
+  pre.log { background: var(--surface-sunken); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px;
+            font-family: var(--font-mono); font-size: 12px; color: var(--text-muted);
+            max-height: 180px; overflow: auto; white-space: pre-wrap; word-break: break-all; margin: 8px 0 0; }
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--gray-12); color: var(--gray-1);
+           padding: 10px 16px; border-radius: var(--radius); font-size: var(--text-sm); font-weight: var(--weight-medium);
+           display: none; z-index: 10; max-width: 90vw; box-shadow: var(--shadow-md); }
+  .hidden { display: none !important; }
+  .steps { display: flex; gap: 6px; margin-bottom: 14px; } .steps i { flex: 1; height: 4px; border-radius: 4px; background: var(--border); }
+  .steps i.on { background: var(--accent); }
+  a { color: var(--accent-text); text-underline-offset: 2px; }
+  /* ---- minimal maximalist layer: quiet structure, loud moments ---- */
+  h1 { font-size: var(--text-display-sm); font-weight: var(--weight-display); letter-spacing: var(--tracking-display); line-height: .95; margin: 8px 0 12px; }
+  h2 { font-size: 18px; font-weight: var(--weight-bold); letter-spacing: -.02em; }
+  .card { border-radius: 16px; padding: 22px; }
+  nav { gap: 6px; border-bottom: none; margin-bottom: 20px; }
+  nav button { font-size: 14px; font-weight: var(--weight-semibold); height: 34px; padding: 0 16px; border: 1px solid var(--border);
+               border-radius: var(--radius-full); margin: 0; background: var(--surface); }
+  nav button:hover { background: var(--hover); }
+  nav button.on { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .hero { position: relative; overflow: hidden; background: var(--field); color: var(--on-field); border: 1px solid var(--field-border);
+          border-radius: var(--radius-field); padding: 28px 28px 26px; margin-bottom: 16px; }
+  .hero::before { content: ""; position: absolute; inset: 0 0 0 auto; width: 46%;
+                  background-image: radial-gradient(var(--field-line) 1.4px, transparent 1.5px); background-size: 18px 18px;
+                  -webkit-mask-image: linear-gradient(90deg, transparent, #000 60%); mask-image: linear-gradient(90deg, transparent, #000 60%); pointer-events: none; }
+  .hero > * { position: relative; }
+  .hero .eyebrow, .eyebrow { font-size: var(--text-eyebrow); font-weight: var(--weight-semibold); letter-spacing: var(--tracking-eyebrow); text-transform: uppercase; }
+  .hero .eyebrow { color: var(--on-field-muted); display: flex; align-items: center; gap: 8px; }
+  .hero .muted { color: var(--on-field-muted); }
+  .hero .balance { font-size: var(--text-display); font-weight: var(--weight-display); letter-spacing: var(--tracking-display); line-height: .92; margin: 14px 0 6px; }
+  .hero .balance small { font-size: .32em; font-weight: var(--weight-bold); letter-spacing: -.01em; color: var(--spark); margin-left: 10px; }
+  .live { width: 8px; height: 8px; border-radius: 50%; background: var(--spark); box-shadow: 0 0 0 4px rgb(62 247 215 / .18); }
+  .hero .actions { margin-top: 22px; }
+  .btn.spark { background: var(--spark); color: var(--on-spark); border-color: var(--spark); font-weight: var(--weight-bold); height: var(--control-lg); padding: 0 20px; border-radius: var(--radius-full); }
+  .btn.spark:hover { background: #7ffae4; border-color: #7ffae4; }
+  .btn.onfield { background: transparent; color: var(--on-field); border-color: rgb(255 255 255 / .35); height: var(--control-lg); padding: 0 20px; border-radius: var(--radius-full); font-weight: var(--weight-semibold); }
+  .btn.onfield:hover { background: rgb(255 255 255 / .1); }
+  .btn.primary { border-radius: var(--radius-full); font-weight: var(--weight-semibold); }
+  .btn.wide { border-radius: var(--radius-full); }
+  .amt { font-size: 15px; font-weight: var(--weight-bold); letter-spacing: -.01em; }
+  .tile { background: none; border: none; border-top: 2px solid var(--text); border-radius: 0; padding: 12px 0 0; }
+  .tile .k { font-size: var(--text-eyebrow); letter-spacing: var(--tracking-eyebrow); text-transform: uppercase; font-weight: var(--weight-semibold); }
+  .tile .v { font-size: 34px; font-weight: var(--weight-display); letter-spacing: -.035em; line-height: 1.1; margin-top: 6px; }
+  .toggle input:checked + span { background: var(--spark); }
+  .toggle input:checked + span::before { background: var(--on-spark); }
+  .center h1 { margin-top: 18px; }
+  .steps i { height: 6px; } .steps i.on { background: var(--text); }
+/* ---- Kind feedback and motion (v3). Pairs with kind-motion.js ---- */
+:root { --dur-fast: 120ms; --dur: 160ms; --dur-slow: 600ms; --ease-out: cubic-bezier(.16,1,.3,1); }
+@keyframes k-pulse { 0% { box-shadow: 0 0 0 0 rgb(62 247 215 / .55); } 70% { box-shadow: 0 0 0 8px rgb(62 247 215 / 0); } 100% { box-shadow: 0 0 0 0 rgb(62 247 215 / 0); } }
+@keyframes k-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes k-gain { 0% { opacity: 0; transform: translateY(4px); } 15% { opacity: 1; transform: none; } 75% { opacity: 1; } 100% { opacity: 0; transform: translateY(-10px); } }
+@keyframes k-flash { from { background-color: rgb(62 247 215 / .22); } to { background-color: transparent; } }
+@keyframes k-burst { from { transform: rotate(var(--a)) translateY(0) scale(1); opacity: 1; } to { transform: rotate(var(--a)) translateY(-22px) scale(.4); opacity: 0; } }
+.k-live, .live { animation: k-pulse 2s var(--ease-out) infinite; }
+.k-rise { animation: k-rise var(--dur) var(--ease-out) both; }
+.k-flash, tr.k-flash td { animation: k-flash 1.6s ease-out; }
+.k-gain { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; margin-left: 12px; border-radius: 999px; vertical-align: middle;
+          font-size: 13px !important; font-weight: 700; letter-spacing: 0 !important; line-height: 1; color: var(--on-spark) !important; background: var(--spark);
+          animation: k-gain 2.6s var(--ease-out) both; }
+#k-celebrate-host { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 50; display: grid; gap: 8px; pointer-events: none; }
+.k-celebrate { display: flex; align-items: center; gap: 12px; padding: 12px 18px 12px 12px; border-radius: 16px; background: var(--field); color: var(--on-field);
+               border: 1px solid var(--field-border); box-shadow: 0 12px 40px -8px rgb(10 14 40 / .5); animation: k-rise 240ms var(--ease-out) both; min-width: 260px; }
+.k-celebrate.out { opacity: 0; transform: translateY(6px); transition: opacity .35s, transform .35s; }
+.k-celebrate b { display: block; font-size: 14px; font-weight: 700; }
+.k-celebrate small { display: block; font-size: 12.5px; color: var(--on-field-muted); margin-top: 1px; }
+.k-celebrate-mark { position: relative; width: 32px; height: 32px; flex: none; border-radius: 50%; background: var(--spark); color: var(--on-spark);
+                    display: grid; place-items: center; font-weight: 800; font-size: 15px; }
+.k-celebrate-mark i { position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px; border-radius: 50%; background: var(--spark);
+                      animation: k-burst 700ms var(--ease-out) both; }
+.k-celebrate-mark i:nth-child(1) { --a: 0deg; } .k-celebrate-mark i:nth-child(2) { --a: 60deg; } .k-celebrate-mark i:nth-child(3) { --a: 120deg; }
+.k-celebrate-mark i:nth-child(4) { --a: 180deg; } .k-celebrate-mark i:nth-child(5) { --a: 240deg; } .k-celebrate-mark i:nth-child(6) { --a: 300deg; }
+.k-proof { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 4px; }
+.k-proof span { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 11px; border-radius: 999px; font-size: 12.5px; font-weight: 550;
+                color: var(--text-muted); background: var(--surface-sunken); border: 1px solid var(--border); }
+.k-proof span::before { content: "✓"; font-weight: 800; color: var(--spark-text); }
+.k-headline { font-size: 16px; font-weight: 600; letter-spacing: -.01em; margin-top: 10px; color: var(--on-field); }
+.k-headline .k-dim { color: var(--on-field-muted); font-weight: 500; }
+button, .btn { transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur) var(--ease-out), border-color var(--dur) var(--ease-out), color var(--dur); }
+button:active, .btn:active { transform: scale(.98); }
+@media (prefers-reduced-motion: reduce) {
+  .k-live, .live, .k-rise, .k-flash, tr.k-flash td, .k-gain, .k-celebrate, .k-celebrate-mark i { animation: none !important; }
+  button:active, .btn:active { transform: none; }
+}
+</style>
+</head>
+<body>
+<main id="app"><div class="center card"><p class="muted">Loading Ki Wallet…</p></div></main>
+
+<dialog id="dlg"><div class="body" id="dlgBody"></div></dialog>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const TOKEN = document.querySelector('meta[name="wallet-token"]').content;
+const UNITS = 1000000;
+let S = null;               // the last /api/state
+let tab = "wallet";
+let flow = null;            // onboarding state
+let busy = false;
+
+// ---------------------------------------------------------------- utils
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function ki(units, digits) {
+  units = Number(units || 0);
+  const neg = units < 0; units = Math.abs(units);
+  let s = Math.floor(units / UNITS) + "." + String(units % UNITS).padStart(6, "0");
+  s = s.replace(/0+$/, "").replace(/\.$/, "");
+  const [w, f] = s.split(".");
+  s = Number(w).toLocaleString() + (f ? "." + f : "");
+  return (neg ? "−" : "") + s;
+}
+function short(a) { return a ? a.slice(0, 10) + "…" + a.slice(-6) : ""; }
+function ago(t) {
+  if (!t) return "";
+  const s = Math.max(0, Math.round(S.now - t));
+  if (s < 60) return s + "s ago"; if (s < 3600) return Math.round(s / 60) + " min ago";
+  if (s < 86400) return Math.round(s / 3600) + " h ago";
+  return new Date(t * 1000).toLocaleDateString();
+}
+function contactName(a) { const c = (S?.settings.contacts || []).find(c => c.addr === a); return c ? c.name : null; }
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.style.display = "block";
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.style.display = "none", 2600); }
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); toast("Copied"); }
+  catch { const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta);
+          ta.select(); document.execCommand("copy"); ta.remove(); toast("Copied"); }
+}
+async function api(path, body) {
+  const r = await fetch("/api/" + path, { method: "POST", headers: { "Content-Type": "application/json",
+    "X-Wallet-Token": TOKEN }, body: JSON.stringify(body || {}) });
+  let j = {}; try { j = await r.json(); } catch {}
+  if (!r.ok) { const e = new Error(j.why || ("Error " + r.status)); e.kind = j.kind; e.wait = j.wait; throw e; }
+  return j;
+}
+async function refresh() {
+  try {
+    const r = await fetch("/api/state", { headers: { "X-Wallet-Token": TOKEN } });
+    if (r.status === 403) { $("app").innerHTML = '<div class="center card"><h2>Reload this page</h2><p class="muted">The wallet restarted. Reload to reconnect.</p></div>'; return; }
+    S = await r.json();
+  } catch { S = S || null; if (!S) return; S.online = false; }
+  if (!busy) render();
+}
+function errBox(id, e) { const el = $(id); if (el) { el.className = "note bad"; el.textContent = e.message || e; el.classList.remove("hidden"); } }
+async function run(btn, fn) {
+  if (btn) btn.disabled = true; busy = true;
+  try { await fn(); } finally { busy = false; if (btn) btn.disabled = false; }
+}
+let lastPing = 0;
+["click", "keydown", "mousemove"].forEach(ev => addEventListener(ev, () => {
+  if (S?.unlocked && Date.now() - lastPing > 30000) { lastPing = Date.now(); api("ping").catch(() => {}); }
+}, { passive: true }));
+
+// ---------------------------------------------------------------- render
+function render() {
+  if (!S) return;
+  const app = $("app");
+  if (!S.has_wallet) return renderOnboarding(app);
+  if (!S.unlocked) return renderLock(app);
+  if (flow && flow.done) flow = null;
+  const n = S.network;
+  const head = `<header>
+    <div class="brand"><div class="logo">Ki</div>Ki Wallet</div>
+    ${n.id ? `<span class="pill ${n.is_test ? "test" : ""}">${n.is_test ? "Test network: coins have no value" : "Kindelia mainnet"}</span>` : ""}
+    <div class="spacer"></div>
+    <span class="pill"><span class="dot ${S.online ? "on" : "off"}"></span>${S.online ? "Block " + (n.height ?? "—").toLocaleString() : "Node offline"}</span>
+    <button class="btn sm" onclick="lockNow()">Lock</button>
+  </header>
+  <nav>${[["wallet","Wallet"],["mining","Mining"],["contacts","Contacts"],["settings","Settings"]]
+      .map(([k, l]) => `<button class="${tab === k ? "on" : ""}" onclick="tab='${k}';render()">${l}</button>`).join("")}</nav>`;
+  let body = "";
+  if (!S.online) body += `<div class="note bad">Can't reach the Kindelia node at <code>${esc(S.settings.node)}</code>. ${esc(S.node.note || "")} ${S.node.mode === "managed" ? `The wallet is starting its own node; this can take a few seconds. <button class="btn sm" onclick="api('node-restart').then(()=>setTimeout(refresh,1500))">Restart node</button>` : `<button class="btn sm" onclick="saveSettings({node_mode:'managed'})">Run a node here instead</button>`}</div>`;
+  else if (S.node.note) body += `<div class="note warn">${esc(S.node.note)} <button class="btn sm" onclick="api('node-restart').then(()=>{toast('Restarting the node');setTimeout(refresh,1500)})">Restart node</button></div>`;
+  body += ({ wallet: viewWallet, mining: viewMining, contacts: viewContacts, settings: viewSettings })[tab]();
+  // Keep what the user is typing in Settings/Contacts.
+  const keep = {}; app.querySelectorAll("input[id],textarea[id],select[id]").forEach(el => keep[el.id] = [el.value, el === document.activeElement]);
+  app.innerHTML = head + body;
+  for (const [id, [v, f]] of Object.entries(keep)) { const el = $(id); if (el && el.dataset.live !== "1") { el.value = v; if (f) el.focus(); } }
+}
+
+function viewWallet() {
+  const pend = S.pending.map(p => item(p, true)).join("");
+  const acts = S.activity.map(a => item(a, false)).join("");
+  return `<div class="hero">
+    <div class="eyebrow">${S.online ? '<span class="live"></span>' : ''}Balance</div>
+    <div class="balance">${ki(S.balance)}<small>Ki</small></div>
+    ${S.pending.length ? `<div class="muted small">${S.pending.length} payment${S.pending.length > 1 ? "s" : ""} waiting for a block</div>` : ""}
+    <div class="actions">
+      <button class="btn spark" onclick="openSend()">↑ Send</button>
+      <button class="btn onfield" onclick="openReceive()">↓ Receive</button>
+    </div>
+  </div>
+  ${S.address ? "" : `<div class="note warn">Waiting for the node to say which network it is on…</div>`}
+  ${pend ? `<div class="card"><h2>Pending</h2><ul class="list">${pend}</ul></div>` : ""}
+  <div class="card"><h2>Activity</h2>
+    ${acts ? `<ul class="list">${acts}</ul>` : `<div class="empty">Nothing yet. Receive Ki, or switch on mining in the Mining tab.</div>`}
+  </div>`;
+}
+function item(a, pending) {
+  if (a.kind === "mined") return `<li><div class="ico mine">⛏</div><div class="grow"><div>Mined ${a.blocks.toLocaleString()} block${a.blocks > 1 ? "s" : ""}</div>
+    <div class="muted small">${esc(a.day)} · last ${ago(a.time)}</div></div><div class="amt in">+${ki(a.amount)} Ki</div></li>`;
+  const out = a.kind === "sent", name = contactName(a.peer);
+  return `<li><div class="ico ${out ? "out" : "in"}">${out ? "↑" : "↓"}</div>
+    <div class="grow"><div>${out ? "Sent to" : "Received from"} ${name ? esc(name) : ""}</div>
+    <span class="mono muted small" title="${esc(a.peer)}">${esc(a.peer || "")}</span>
+    <div class="muted small">${pending ? "Waiting for a block" : "Block " + a.height.toLocaleString() + " · " + ago(a.time)}${a.failed ? ' · <span style="color:var(--bad)">failed</span>' : ""}${out && a.fees ? " · fee " + ki(a.fees) : ""}</div></div>
+    <div class="amt ${out ? "" : "in"}">${out ? "−" : "+"}${ki(a.amount)} Ki</div></li>`;
+}
+
+function viewMining() {
+  const m = S.mining, n = S.network, managed = S.node.mode === "managed";
+  const ours = n.node_mining && n.node_mines_to === S.address;
+  let ctl;
+  if (managed) {
+    ctl = `<div class="switch"><label class="toggle"><input type="checkbox" ${S.settings.mine ? "checked" : ""} onchange="setMine(this.checked)"><span></span></label>
+      <div><b>${S.settings.mine ? (ours ? "Mining" : "Starting…") : "Mining is off"}</b><div class="muted small">Rewards go straight to this wallet.</div></div></div>
+      <label>CPU threads: <b id="thv">${S.settings.threads}</b> of ${S.cpus}</label>
+      <input type="range" min="1" max="${S.cpus}" value="${S.settings.threads}" data-live="1" oninput="$('thv').textContent=this.value" onchange="saveSettings({threads:+this.value})">`;
+  } else {
+    ctl = `<div class="note">This wallet is using a node that was already running at <code>${esc(S.settings.node)}</code>, so it can't switch mining on or off.
+      ${n.node_mining ? (ours ? "That node is mining to this wallet." : `That node mines to <span class="mono">${short(n.node_mines_to)}</span>, which is not this wallet.`) : "That node is not mining."}
+      To mine from here, set Node to “Run my own” in Settings, or restart that node with <code>--mine ${esc(S.address || "ADDRESS")}</code>.</div>`;
+  }
+  return `<div class="card"><h2>Mining</h2>${ctl}</div>
+  <div class="card"><h2>Earnings</h2><div class="tiles">
+    <div class="tile"><div class="k">Last hour</div><div class="v">${ki(m.earned_1h || 0)}</div><div class="muted small">${(m.blocks_1h || 0).toLocaleString()} blocks</div></div>
+    <div class="tile"><div class="k">Last 24 hours</div><div class="v">${ki(m.earned_24h || 0)}</div></div>
+    <div class="tile"><div class="k">All time</div><div class="v">${ki(m.earned || 0)}</div><div class="muted small">${(m.blocks || 0).toLocaleString()} blocks</div></div>
+    <div class="tile"><div class="k">Last block</div><div class="v" style="font-size:16px">${m.last ? ago(m.last) : "—"}</div></div>
+  </div></div>
+  <div class="card"><h2>Network</h2><dl>
+    <dt>Network</dt><dd class="mono">${esc(n.id || "—")} ${n.is_test ? "(test)" : ""}</dd>
+    <dt>Height</dt><dd>${(n.height ?? "—").toLocaleString()}</dd>
+    <dt>Reward per block</dt><dd>${n.reward != null ? ki(n.reward) + " Ki" : "—"}</dd>
+    <dt>Difficulty</dt><dd>${n.difficulty != null ? Number(n.difficulty).toLocaleString() : "—"}</dd>
+    <dt>Peers</dt><dd>${n.peers ?? "—"}</dd>
+    <dt>Waiting payments</dt><dd>${n.pool ?? "—"}</dd>
+  </dl></div>`;
+}
+
+function viewContacts() {
+  const cs = S.settings.contacts || [];
+  return `<div class="card"><h2>Contacts</h2>
+    ${cs.length ? `<ul class="list">${cs.map((c, i) => `<li><div class="ico">${esc(c.name[0].toUpperCase())}</div>
+      <div class="grow"><div>${esc(c.name)}</div><span class="mono muted small">${esc(c.addr)}</span></div>
+      <button class="btn sm" onclick="openSend('${c.addr}')">Send</button>
+      <button class="btn sm" onclick="copy('${c.addr}')">Copy</button>
+      <button class="btn sm danger" onclick="delContact(${i})">Remove</button></li>`).join("")}</ul>`
+      : `<div class="empty">No contacts yet.</div>`}
+  </div>
+  <div class="card"><h2>Add a contact</h2>
+    <label for="cName">Name</label><input id="cName" maxlength="60" placeholder="Alice">
+    <label for="cAddr">Address</label><input id="cAddr" class="mono" placeholder="64 hex digits">
+    <div id="cErr" class="hidden"></div>
+    <div class="actions"><button class="btn primary" onclick="addContact(this)">Add contact</button></div>
+  </div>`;
+}
+
+function viewSettings() {
+  const st = S.settings, n = S.network;
+  return `<div class="card"><h2>Security</h2>
+    <label for="sLock">Lock automatically after</label>
+    <select id="sLock" data-live="1" onchange="saveSettings({autolock:+this.value})">
+      ${[[5,"5 minutes"],[15,"15 minutes"],[60,"1 hour"],[240,"4 hours"],[0,"Never"]].map(([v,l]) => `<option value="${v}" ${st.autolock == v ? "selected" : ""}>${l}</option>`).join("")}
+    </select>
+    <div class="actions">
+      <button class="btn" onclick="openReveal()">Show recovery phrase</button>
+      <button class="btn" onclick="openPassword()">Change password</button>
+      <button class="btn danger" onclick="openRemove()">Remove wallet…</button>
+    </div>
+  </div>
+  <div class="card"><h2>Payments</h2>
+    <label for="sFee">Default fee (Ki)</label>
+    <div class="row"><input id="sFee" value="${ki(st.fee).replace(/,/g, "")}"><button class="btn" style="flex:none" onclick="saveFee(this)">Save</button></div>
+    <div class="muted small" style="margin-top:6px">Fees go to the miner of the block. Higher fees get picked first when blocks are full.</div>
+  </div>
+  <div class="card"><h2>Node and network</h2>
+    <label>Node</label>
+    <div class="seg">${[["auto","Automatic"],["managed","Run my own"],["external","Use existing"]].map(([v,l]) => `<button class="${st.node_mode === v ? "on" : ""}" onclick="saveSettings({node_mode:'${v}'})">${l}</button>`).join("")}</div>
+    <div class="muted small" style="margin-top:6px">Automatic uses a node that is already running, otherwise runs one. Now: <b>${S.node.mode === "managed" ? "running its own node" : "using an existing node"}</b>.</div>
+    <label for="sNode">Node address (HTTP)</label><input id="sNode" class="mono" value="${esc(st.node)}">
+    <label for="sNet">Network for my own node (START:LEVEL)</label>
+    <input id="sNet" class="mono" value="${esc(st.net || "")}" placeholder="blank = a new local test network">
+    <div class="muted small" style="margin-top:6px">When mainnet launches, paste the official START:32 value and peers here. Each network has its own address and balance; the recovery phrase covers all of them.</div>
+    <label for="sPeers">Peers (HOST:PORT, one per line)</label>
+    <textarea id="sPeers" class="mono" style="min-height:60px">${esc((st.peers || []).join("\n"))}</textarea>
+    <div class="switch" style="margin-top:12px"><label class="toggle"><input id="sOpen" type="checkbox" data-live="1" ${st.open ? "checked" : ""}><span></span></label><div>Accept connections from other computers <div class="muted small">Only needed to help the network or mine with friends.</div></div></div>
+    <div id="nErr" class="hidden"></div>
+    <div class="actions"><button class="btn primary" onclick="saveNode(this)">Save and restart node</button></div>
+    <h3>Status</h3>
+    <dl><dt>Connected network</dt><dd class="mono">${esc(n.id || "—")}</dd>
+      <dt>kindelia program</dt><dd class="mono">${esc(S.node.kindelia || "not found")}</dd>
+      <dt>Wallet data</dt><dd class="mono">${esc(S.data)}</dd></dl>
+    ${S.node.log.length ? `<pre class="log">${esc(S.node.log.join("\n"))}</pre>` : ""}
+  </div>
+  <div class="card"><h2>Advanced</h2>
+    <label for="sBin">Path of the kindelia program</label>
+    <div class="row"><input id="sBin" class="mono" value="${esc(st.kindelia || "")}" placeholder="found automatically"><button class="btn" style="flex:none" onclick="saveSettings({kindelia:$('sBin').value}).then(()=>toast('Saved'))">Save</button></div>
+    <p class="muted small" style="margin-top:12px">Ki Wallet ${esc(S.version)}. Payments are signed by the official Kindelia client. Your secret stays encrypted on this computer.</p>
+  </div>`;
+}
+
+// ---------------------------------------------------------------- lock + onboarding
+function renderLock(app) {
+  if ($("lockPw")) return;
+  app.innerHTML = `<div class="center card">
+    <div class="brand" style="margin-bottom:14px"><div class="logo">Ki</div>Ki Wallet</div>
+    <h1>Welcome back</h1><p class="muted">Enter your password to unlock.</p>
+    <form onsubmit="event.preventDefault();unlock(this)">
+      <input id="lockPw" type="password" autocomplete="current-password" placeholder="Password" autofocus>
+      <div id="lockErr" class="hidden"></div>
+      <button class="btn primary wide" style="margin-top:12px">Unlock</button>
+    </form>
+    <p class="muted small" style="margin-top:14px">Forgot it? Remove the wallet folder's <code>vault.json</code> and restore from your 24 words.</p>
+  </div>`;
+  $("lockPw").focus();
+}
+async function unlock(form) {
+  const b = form.querySelector("button");
+  await run(b, async () => {
+    try { await api("unlock", { password: $("lockPw").value }); tab = "wallet"; await refresh(); }
+    catch (e) { errBox("lockErr", e); }
+  });
+}
+async function lockNow() { await api("lock"); await refresh(); }
+
+function renderOnboarding(app) {
+  if (busy) return;
+  flow = flow || { step: "welcome" };
+  if (app.dataset.flow === JSON.stringify(flow)) return;  // don't wipe inputs on polls
+  app.dataset.flow = JSON.stringify(flow);
+  const shell = (inner) => `<div class="center card"><div class="brand" style="margin-bottom:14px"><div class="logo">Ki</div>Ki Wallet</div>${inner}</div>`;
+  const pw = `<label for="pw1">Password</label><input id="pw1" type="password" autocomplete="new-password">
+    <label for="pw2">Repeat password</label><input id="pw2" type="password" autocomplete="new-password">
+    <div class="muted small" style="margin-top:6px">Locks the wallet on this computer. It can't recover your coins; your 24 words can.</div>`;
+  const back = `<button class="btn" onclick="flow={step:'welcome'};render()">Back</button>`;
+  let h;
+  switch (flow.step) {
+    case "welcome":
+      h = `<h1>A wallet for Kindelia</h1><p class="muted">Hold, send and receive Ki, and mine it from this computer.</p>
+        <div style="display:grid;gap:10px;margin-top:18px">
+          <button class="btn primary wide" onclick="startCreate(this)">Create a new wallet</button>
+          <button class="btn wide" onclick="flow={step:'restore'};render()">Restore with 24 words</button>
+          <button class="btn wide" onclick="flow={step:'import'};render()">Import a wallet.key from the command line</button>
+        </div>`; break;
+    case "show":
+      h = `<div class="steps"><i class="on"></i><i></i><i></i></div>
+        <h1>Write down your recovery phrase</h1>
+        <p class="muted">These 24 words are your wallet. Anyone who has them can take your Ki; if you lose them and this computer, your Ki is gone. Write them on paper and keep it safe. Don't take a screenshot.</p>
+        <div class="words">${flow.words.map(w => `<div>${esc(w)}</div>`).join("")}</div>
+        <label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="wrote" style="width:auto" onchange="$('next1').disabled=!this.checked"> I wrote down all 24 words in order</label>
+        <div class="actions">${back}<button class="btn primary" id="next1" disabled onclick="flow.step='verify';render()">Next</button></div>`; break;
+    case "verify":
+      h = `<div class="steps"><i class="on"></i><i class="on"></i><i></i></div>
+        <h1>Check your words</h1><p class="muted">Type these words from your paper.</p>
+        ${flow.ask.map(i => `<label for="v${i}">Word ${i + 1}</label><input id="v${i}" autocomplete="off" autocapitalize="off" spellcheck="false">`).join("")}
+        <div id="vErr" class="hidden"></div>
+        <div class="actions"><button class="btn" onclick="flow.step='show';render()">Show words again</button><button class="btn primary" onclick="verifyWords()">Next</button></div>`; break;
+    case "password":
+      h = `<div class="steps"><i class="on"></i><i class="on"></i><i class="on"></i></div>
+        <h1>Set a password</h1>${pw}<div id="pErr" class="hidden"></div>
+        <div class="actions"><button class="btn primary wide" onclick="finishCreate(this)">Create wallet</button></div>`; break;
+    case "restore":
+      h = `<h1>Restore your wallet</h1><p class="muted">Type your 24 words, separated by spaces. The 64-digit hex of a wallet.key works too.</p>
+        <textarea id="phrase" class="mono" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+        ${pw}<div id="rErr" class="hidden"></div>
+        <div class="note warn">Use one recovery phrase on one device at a time. If it's open elsewhere, close it there first.</div>
+        <div class="actions">${back}<button class="btn primary" onclick="restore(this)">Restore</button></div>`; break;
+    case "import":
+      h = `<h1>Import a wallet.key</h1><p class="muted">Brings in the wallet you made with <code>kindelia key</code>, including its record of used one-time keys, so it's safe to keep using.</p>
+        <label for="kpath">Path of wallet.key</label><input id="kpath" class="mono" value="~/kindelia/wallet.key">
+        ${pw}<div id="iErr" class="hidden"></div>
+        <div class="note warn">After importing, send only from Ki Wallet, not with <code>kindelia send</code>, so the two never sign with the same key.</div>
+        <div class="actions">${back}<button class="btn primary" onclick="importKey(this)">Import</button></div>`; break;
+  }
+  app.innerHTML = shell(h);
+}
+function checkPw(errId) {
+  const a = $("pw1").value, b = $("pw2").value;
+  if (a.length < 8) { errBox(errId, "Use a password of at least 8 characters."); return null; }
+  if (a !== b) { errBox(errId, "The passwords don't match."); return null; }
+  return a;
+}
+async function startCreate(btn) {
+  await run(btn, async () => {
+    const j = await api("new-phrase");
+    const ask = []; while (ask.length < 3) { const i = Math.floor(Math.random() * 24); if (!ask.includes(i)) ask.push(i); }
+    flow = { step: "show", words: j.words, ask: ask.sort((a, b) => a - b) };
+  });
+  render();
+}
+function verifyWords() {
+  for (const i of flow.ask) {
+    if ($("v" + i).value.trim().toLowerCase() !== flow.words[i]) return errBox("vErr", `Word ${i + 1} doesn't match. Check your paper.`);
+  }
+  flow.checks = Object.fromEntries(flow.ask.map(i => [i, flow.words[i]]));
+  flow.step = "password"; render();
+}
+async function finishCreate(btn) {
+  const pw = checkPw("pErr"); if (!pw) return;
+  await run(btn, async () => {
+    try { await api("create", { password: pw, checks: flow.checks }); flow = { done: true }; await refresh(); toast("Wallet created"); }
+    catch (e) { errBox("pErr", e); }
+  });
+}
+async function restore(btn) {
+  const pw = checkPw("rErr"); if (!pw) return;
+  await run(btn, async () => {
+    try { await api("restore", { phrase: $("phrase").value, password: pw }); flow = { done: true }; await refresh(); toast("Wallet restored"); }
+    catch (e) { errBox("rErr", e); }
+  });
+}
+async function importKey(btn) {
+  const pw = checkPw("iErr"); if (!pw) return;
+  await run(btn, async () => {
+    try { const j = await api("import", { path: $("kpath").value, password: pw }); flow = { done: true }; await refresh();
+          toast("Imported" + (j.copied.length ? ", with " + j.copied.length + " key record(s)" : "")); }
+    catch (e) { errBox("iErr", e); }
+  });
+}
+
+// ---------------------------------------------------------------- dialogs
+function dialog(html) { $("dlgBody").innerHTML = html; const d = $("dlg"); if (!d.open) d.showModal(); busy = true;
+  d.onclose = () => { busy = false; render(); }; }
+function closeDlg() { $("dlg").close(); }
+
+function openReceive() {
+  if (!S.address) return toast("Waiting for the node");
+  dialog(`<h2>Receive Ki</h2>
+    <img class="qr" alt="QR code of your address" src="/api/qr?text=${S.address}">
+    <div class="addrbox"><span class="mono">${S.address}</span><button class="btn sm" onclick="copy('${S.address}')">Copy</button></div>
+    <p class="muted small" style="margin-top:10px">Share this address to get paid. ${S.network.is_test ? "It belongs to this test network only; on mainnet you'll get a new address from the same recovery phrase." : ""}</p>
+    <div class="actions"><button class="btn wide" onclick="closeDlg()">Done</button></div>`);
+}
+
+function openSend(to) {
+  const cs = S.settings.contacts || [];
+  dialog(`<h2>Send Ki</h2>
+    <label for="sTo">To</label>
+    <input id="sTo" class="mono" placeholder="Address (64 hex digits)" value="${esc(to || "")}" list="cList" autocomplete="off">
+    <datalist id="cList">${cs.map(c => `<option value="${c.addr}">${esc(c.name)}</option>`).join("")}</datalist>
+    ${cs.length ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${cs.map(c => `<button class="btn sm" onclick="$('sTo').value='${c.addr}'">${esc(c.name)}</button>`).join("")}</div>` : ""}
+    <label for="sAmt">Amount</label>
+    <div class="row"><input id="sAmt" inputmode="decimal" placeholder="0.0"><button class="btn" style="flex:none" onclick="maxAmount()">Max</button></div>
+    <div class="muted small" style="margin-top:4px">Available: ${ki(S.balance)} Ki</div>
+    <label for="sFeeX">Fee (Ki)</label><input id="sFeeX" value="${ki(S.settings.fee).replace(/,/g, "")}">
+    <div id="sErr" class="hidden"></div>
+    <div class="actions"><button class="btn" onclick="closeDlg()">Cancel</button><button class="btn primary" style="flex:1" onclick="reviewSend()">Review</button></div>`);
+  setTimeout(() => $(to ? "sAmt" : "sTo").focus(), 30);
+}
+function parseKi(s) {
+  s = String(s).trim().replace(/,/g, "");
+  if (!/^\d{1,10}(\.\d{1,6})?$/.test(s)) return null;
+  const [w, f = ""] = s.split(".");
+  return Number(w) * UNITS + Number((f + "000000").slice(0, 6));
+}
+function maxAmount() {
+  const fee = parseKi($("sFeeX").value) ?? 0;
+  $("sAmt").value = ki(Math.max(0, S.balance - fee)).replace(/,/g, "");
+}
+function reviewSend() {
+  const to = $("sTo").value.trim().toLowerCase(), amt = $("sAmt").value.trim().replace(/,/g, ""),
+        fee = parseKi($("sFeeX").value), units = parseKi(amt);
+  if (!/^[0-9a-f]{64}$/.test(to)) return errBox("sErr", "An address is 64 hex digits (0-9, a-f).");
+  if (to === S.address) return errBox("sErr", "That's this wallet's own address.");
+  if (!units) return errBox("sErr", "Enter an amount, like 12 or 0.5.");
+  if (fee == null) return errBox("sErr", "Enter a fee, like 0.001.");
+  if (units + fee > S.balance) return errBox("sErr", `Not enough Ki: ${ki(units + fee)} with the fee, you have ${ki(S.balance)}.`);
+  const name = contactName(to);
+  $("dlgBody").innerHTML = `<h2>Confirm payment</h2>
+    <div class="balance" style="font-size:32px">${ki(units)} <small>Ki</small></div>
+    <dl style="margin-top:12px"><dt>To</dt><dd><span class="mono">${to}</span>${name ? `<br>${esc(name)}` : ""}</dd>
+      <dt>Fee</dt><dd>${ki(fee)} Ki</dd><dt>Total</dt><dd><b>${ki(units + fee)} Ki</b></dd>
+      <dt>Network</dt><dd>${S.network.is_test ? "Test network" : "Mainnet"}</dd></dl>
+    <div class="note">Payments can't be undone. Check the address.</div>
+    <div id="sErr" class="hidden"></div>
+    <div class="actions"><button class="btn" onclick="openSend('${to}')">Back</button><button class="btn primary" style="flex:1" id="sGo">Send ${ki(units)} Ki</button></div>`;
+  $("sGo").onclick = async () => {
+    const b = $("sGo"); b.disabled = true; b.textContent = "Signing…";
+    const confirm_restored = !!($("sRest") && $("sRest").checked);
+    try {
+      const j = await api("send", { to, amount: amt, fee, confirm_restored });
+      $("dlgBody").innerHTML = `<h2>Sent</h2><div class="note good">${ki(units)} Ki is on its way. ${esc(j.note === "waits for the next block" ? "It will be confirmed in the next block." : j.note)}</div>
+        <label>Payment ID</label><div class="addrbox"><span class="mono">${j.hash}</span><button class="btn sm" onclick="copy('${j.hash}')">Copy</button></div>
+        <div class="actions"><button class="btn primary wide" onclick="closeDlg()">Done</button></div>`;
+      refresh();
+    } catch (e) {
+      b.disabled = false; b.textContent = "Try again"; errBox("sErr", e);
+      if (e.kind === "confirm_restored") {
+        const wait = e.wait > 0 ? ` The wallet also watches the network for ${Math.ceil(e.wait / 60)} more minute(s) before it will sign.` : "";
+        $("sErr").insertAdjacentHTML("beforeend", `<label style="display:flex;gap:8px;align-items:center;margin-top:8px;color:var(--ink)"><input type="checkbox" id="sRest" style="width:auto"> No payment from this wallet is pending on another device or node.</label><div class="small" style="margin-top:4px">${wait}</div>`);
+      }
+    }
+  };
+}
+
+function openReveal() {
+  dialog(`<h2>Recovery phrase</h2><p class="muted">Enter your password. Make sure nobody can see your screen.</p>
+    <form onsubmit="event.preventDefault();reveal()"><input id="rvPw" type="password" placeholder="Password" autofocus>
+    <div id="rvErr" class="hidden"></div>
+    <div class="actions"><button type="button" class="btn" onclick="closeDlg()">Cancel</button><button class="btn primary" style="flex:1">Show</button></div></form>`);
+  setTimeout(() => $("rvPw").focus(), 30);
+}
+async function reveal() {
+  try {
+    const j = await api("reveal", { password: $("rvPw").value });
+    $("dlgBody").innerHTML = `<h2>Recovery phrase</h2><div class="words">${j.words.map(w => `<div>${esc(w)}</div>`).join("")}</div>
+      <details><summary class="muted small">Raw wallet.key (for the command-line client)</summary><div class="addrbox"><span class="mono">${j.hex}</span></div></details>
+      <div class="actions"><button class="btn primary wide" onclick="closeDlg()">Done</button></div>`;
+  } catch (e) { errBox("rvErr", e); }
+}
+function openPassword() {
+  dialog(`<h2>Change password</h2>
+    <label for="opw">Current password</label><input id="opw" type="password">
+    <label for="pw1">New password</label><input id="pw1" type="password"><label for="pw2">Repeat new password</label><input id="pw2" type="password">
+    <div id="cpErr" class="hidden"></div>
+    <div class="actions"><button class="btn" onclick="closeDlg()">Cancel</button><button class="btn primary" style="flex:1" onclick="changePw(this)">Change</button></div>`);
+}
+async function changePw(btn) {
+  const pw = checkPw("cpErr"); if (!pw) return;
+  btn.disabled = true;
+  try { await api("password", { old: $("opw").value, new: pw }); closeDlg(); toast("Password changed"); }
+  catch (e) { errBox("cpErr", e); btn.disabled = false; }
+}
+function openRemove() {
+  dialog(`<h2>Remove wallet from this computer</h2>
+    <div class="note warn">Only do this if you have your 24 words. Without them, your Ki is lost. The record of used one-time keys is kept so you can safely restore here later.</div>
+    <label for="rmPw">Password</label><input id="rmPw" type="password">
+    <label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="rmOk" style="width:auto"> I have my recovery phrase</label>
+    <div id="rmErr" class="hidden"></div>
+    <div class="actions"><button class="btn" onclick="closeDlg()">Cancel</button><button class="btn danger" style="flex:1" onclick="removeWallet(this)">Remove</button></div>`);
+}
+async function removeWallet(btn) {
+  if (!$("rmOk").checked) return errBox("rmErr", "Tick the box to confirm you have your recovery phrase.");
+  btn.disabled = true;
+  try { await api("remove", { password: $("rmPw").value }); flow = null; $("app").dataset.flow = ""; closeDlg(); await refresh(); }
+  catch (e) { errBox("rmErr", e); btn.disabled = false; }
+}
+
+// ---------------------------------------------------------------- settings actions
+async function saveSettings(obj) {
+  try { await api("settings", obj); await refresh(); } catch (e) { toast(e.message); await refresh(); }
+}
+async function setMine(on) { await saveSettings({ mine: on }); toast(on ? "Mining starts in a few seconds" : "Mining stopped"); }
+async function saveFee(btn) {
+  const u = parseKi($("sFee").value); if (u == null) return toast("Enter a fee like 0.001");
+  await saveSettings({ fee: u }); toast("Saved");
+}
+async function saveNode(btn) {
+  await run(btn, async () => {
+    try {
+      await api("settings", { node: $("sNode").value.trim(), net: $("sNet").value.trim(),
+        peers: $("sPeers").value, open: $("sOpen").checked });
+      toast("Saved. The node is restarting.");
+    } catch (e) { errBox("nErr", e); }
+  });
+  setTimeout(refresh, 1500);
+}
+async function addContact(btn) {
+  const name = $("cName").value.trim(), addr = $("cAddr").value.trim().toLowerCase();
+  if (!name) return errBox("cErr", "Give the contact a name.");
+  if (!/^[0-9a-f]{64}$/.test(addr)) return errBox("cErr", "An address is 64 hex digits (0-9, a-f).");
+  try { await api("contacts", { contacts: [...(S.settings.contacts || []), { name, addr }] });
+        $("cName").value = ""; $("cAddr").value = ""; await refresh(); toast("Contact added"); }
+  catch (e) { errBox("cErr", e); }
+}
+async function delContact(i) {
+  const cs = [...S.settings.contacts]; cs.splice(i, 1);
+  await api("contacts", { contacts: cs }); await refresh();
+}
+
+refresh();
+setInterval(refresh, 3000);
+</script>
+<script>
+/* Kind motion and feedback helpers v1. No dependencies. Respects prefers-reduced-motion.
+   KindMotion.countUp(el, from, to, format)   numbers glide to their new value (600ms, ease-out)
+   KindMotion.gain(anchor, text)              a small spark chip that rises and fades ("+50 Ki")
+   KindMotion.celebrate(title, detail)        the peak moment: a card that rises from the bottom
+   KindMotion.flash(el)                       a soft aqua wash on something new
+   KindMotion.ago(seconds)                    "now", "12s ago", "3 min ago"
+   Elements with data-ago="<unix seconds>" tick every second (set KindMotion.clockSkew to server-minus-local seconds). */
+(function () {
+  const reduced = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const ease = t => 1 - Math.pow(1 - t, 3);
+  const KM = {
+    clockSkew: 0,
+    countUp(el, from, to, fmt, ms = 600) {
+      if (!el) return;
+      fmt = fmt || (v => Math.round(v).toLocaleString());
+      if (reduced() || from === to || !isFinite(from)) { el.textContent = fmt(to); return; }
+      const t0 = performance.now(), id = (el._kmId = (el._kmId || 0) + 1);
+      const step = now => {
+        if (el._kmId !== id) return;
+        const p = Math.min(1, (now - t0) / ms);
+        el.textContent = fmt(from + (to - from) * ease(p));
+        if (p < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    },
+    gain(anchor, text) {
+      if (!anchor) return;
+      const c = document.createElement("span");
+      c.className = "k-gain"; c.textContent = text;
+      anchor.appendChild(c);
+      setTimeout(() => c.remove(), reduced() ? 2400 : 2600);
+    },
+    celebrate(title, detail) {
+      let host = document.getElementById("k-celebrate-host");
+      if (!host) { host = document.createElement("div"); host.id = "k-celebrate-host"; host.setAttribute("aria-live", "polite"); document.body.appendChild(host); }
+      const card = document.createElement("div");
+      card.className = "k-celebrate";
+      card.innerHTML = '<span class="k-celebrate-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i>✓</span><span><b></b><small></small></span>';
+      card.querySelector("b").textContent = title;
+      card.querySelector("small").textContent = detail || "";
+      host.appendChild(card);
+      setTimeout(() => card.classList.add("out"), 3600);
+      setTimeout(() => card.remove(), 4000);
+    },
+    flash(el) { if (!el) return; el.classList.remove("k-flash"); void el.offsetWidth; el.classList.add("k-flash"); },
+    ago(s) {
+      s = Math.max(0, Math.round(s));
+      if (s < 2) return "just now"; if (s < 60) return s + "s ago";
+      if (s < 3600) return Math.floor(s / 60) + " min ago";
+      if (s < 86400) return Math.floor(s / 3600) + " h ago";
+      return Math.floor(s / 86400) + " d ago";
+    },
+  };
+  setInterval(() => {
+    const now = Date.now() / 1000 + KM.clockSkew;
+    document.querySelectorAll("[data-ago]").forEach(el => {
+      const t = +el.dataset.ago; if (t) el.textContent = (el.dataset.agoPrefix || "") + KM.ago(now - t);
+    });
+  }, 1000);
+  window.KindMotion = KM;
+})();
+</script>
+<script>
+/* Ki Wallet: feedback layer. Wraps render() so the base UI stays untouched. */
+(function () {
+  let prevBal = null, prevBlocks = null;
+  const base = render;
+  const fmtKi = u => ki(Math.round(u));
+  render = function () {
+    base.apply(this, arguments);
+    try { enhance(); } catch (e) { console.warn("enhance", e); }
+  };
+  function enhance() {
+    const app = document.getElementById("app");
+    if (!S) return;
+    // Onboarding: say plainly why this wallet can be trusted.
+    if (!S.has_wallet) {
+      const card = app.querySelector(".center.card");
+      if (card && !card.querySelector(".k-proof") && card.querySelector(".btn.primary.wide")) {
+        card.insertAdjacentHTML("beforeend", proof());
+      }
+      return;
+    }
+    if (!S.unlocked) return;
+    const m = S.mining || {}, n = S.network || {};
+    const mining = !!(n.node_mining && n.node_mines_to === S.address);
+    const managed = S.node && S.node.mode === "managed";
+    // Peak moment: a block landed in this wallet since the last poll.
+    if (prevBlocks != null && (m.blocks || 0) > prevBlocks) {
+      const got = prevBal != null ? S.balance - prevBal : 0;
+      const k = (m.blocks || 0) - prevBlocks;
+      KindMotion.celebrate(k > 1 ? k + " blocks mined" : "Block mined", got > 0 ? "+" + fmtKi(got) + " Ki added to your balance" : "Your balance updates with the next block");
+    }
+    const hero = app.querySelector(".hero");
+    if (hero) {
+      const bal = hero.querySelector(".balance");
+      // Numbers glide to their new value; a chip names the gain.
+      if (bal && prevBal != null && S.balance !== prevBal) {
+        const txt = bal.firstChild;
+        if (txt && txt.nodeType === 3) {
+          const span = document.createElement("span"); span.textContent = txt.textContent; bal.replaceChild(span, txt);
+          KindMotion.countUp(span, prevBal, S.balance, fmtKi);
+        }
+        if (S.balance > prevBal) KindMotion.gain(bal, "+" + fmtKi(S.balance - prevBal) + " Ki");
+      }
+      // One clear sentence about what is happening, and the next step if there is one.
+      let line;
+      if (!S.online) line = "Your node is offline. <span class='k-dim'>Balance shows the last known value.</span>";
+      else if (mining) {
+        const perDay = (m.earned_1h || 0) * 24;
+        line = "You're mining." + (perDay > 0 ? " <span class='k-dim'>About " + fmtKi(perDay) + " Ki a day at this rate" + (m.last ? ", last block <span data-ago='" + m.last + "'>" + KindMotion.ago(S.now - m.last) + "</span>" : "") + ".</span>"
+                                                : " <span class='k-dim'>Your first reward arrives with your first block.</span>");
+      } else line = "Mining is off. <span class='k-dim'>Turn it on and rewards land here.</span>";
+      hero.querySelector(".actions").insertAdjacentHTML("beforebegin", "<div class='k-headline'>" + line + "</div>");
+      if (!mining && managed && S.online) {
+        hero.querySelector(".actions").insertAdjacentHTML("beforeend", "<button class='btn onfield' onclick=\"tab='mining';render()\">Start mining →</button>");
+      }
+      KindMotion.clockSkew = (S.now || Date.now() / 1000) - Date.now() / 1000;
+      if (!hero.nextElementSibling || !hero.nextElementSibling.classList.contains("k-proof")) hero.insertAdjacentHTML("afterend", proof());
+    }
+    // Empty activity: give the two ways forward instead of a dead end.
+    const empty = app.querySelector(".card .empty");
+    if (empty && tab === "wallet" && !empty.querySelector("button")) {
+      empty.innerHTML = "<div style='font-weight:600;color:var(--text);font-size:15px'>No activity yet</div>" +
+        "<div style='margin:4px 0 14px'>Payments and mining rewards show up here as they happen.</div>" +
+        "<div style='display:flex;gap:8px;justify-content:center'><button class='btn primary' onclick=\"tab='mining';render()\">Start mining</button><button class='btn' onclick='openReceive()'>Show my address</button></div>";
+    }
+    // New activity rows arrive with a soft flash.
+    const first = app.querySelector(".card .list li");
+    if (first && enhance.top && first.textContent !== enhance.top) KindMotion.flash(first);
+    if (first) enhance.top = first.textContent;
+    prevBal = S.balance; prevBlocks = m.blocks || 0;
+  }
+  function proof() {
+    return "<div class='k-proof'><span>Keys stay on this computer</span><span>Encrypted with your password</span><span>Post-quantum signatures</span><span>Open source</span></div>";
+  }
+})();
+</script>
+</body>
+</html>

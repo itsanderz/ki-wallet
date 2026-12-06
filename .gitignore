@@ -1,0 +1,9 @@
+/target
+/pkg
+node_modules/
+__pycache__/
+*.sqlite
+*.sqlite-*
+/dist
+/desktop/src-tauri/target
+/desktop/src-tauri/gen

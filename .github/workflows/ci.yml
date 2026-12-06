@@ -1,0 +1,37 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build the reference Kindelia client
+        run: |
+          git clone --depth 1 https://github.com/kindelia/kindelia "$RUNNER_TEMP/kindelia"
+          cc -O2 -o "$RUNNER_TEMP/kindelia/kindelia" "$RUNNER_TEMP/kindelia/clang/kindelia.c" -lpthread
+          echo "KINDELIA=$RUNNER_TEMP/kindelia/kindelia" >> "$GITHUB_ENV"
+      - name: Rust tests (byte-for-byte checks against the reference client)
+        run: cargo test --release --workspace
+        env:
+          KIWALLET_PY: ${{ github.workspace }}/full-node
+      - name: Install wasm-pack
+        run: curl -sSf https://rustwasm.github.io/wasm-pack/installer/init.sh | sh
+      - name: Build WebAssembly
+        run: |
+          wasm-pack build crates/ki-wasm --release --target web --out-dir ../../pkg/web
+          wasm-pack build crates/ki-wasm --release --target nodejs --out-dir ../../pkg/node
+      - name: End-to-end through the gateway
+        run: |
+          cargo build --release -p ki-gateway
+          scripts/e2e.sh

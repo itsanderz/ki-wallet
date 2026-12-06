@@ -1,0 +1,14 @@
+[workspace]
+resolver = "2"
+members = ["crates/ki-core", "crates/ki-wasm", "crates/ki-gateway"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/itsanderz/ki-wallet"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
